@@ -72,6 +72,29 @@ Each installer bundles its own JVM, so the target machine doesn't need Java inst
 opt-in (`-Djpackage`) and only activates for the OS you're actually running on, so a plain
 `mvn package` is unaffected.
 
+### Debian and Ubuntu (apt)
+
+Add the OAS Buddy apt repository once, and `apt upgrade` brings each new release:
+
+```
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://oas-buddy.github.io/oas-buddy/apt/oas-buddy.asc | sudo tee /etc/apt/keyrings/oas-buddy.asc >/dev/null
+sudo tee /etc/apt/sources.list.d/oas-buddy.sources >/dev/null <<'EOF'
+Types: deb
+URIs: https://oas-buddy.github.io/oas-buddy/apt
+Suites: stable
+Components: main
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/oas-buddy.asc
+EOF
+sudo apt update && sudo apt install oas-buddy
+```
+
+The repository is signed, and the key is trusted for this repository only (`Signed-By`), not for
+every source apt uses. It carries the same `.deb` that is attached to each release, built on Ubuntu
+24.04, so it suits Ubuntu 24.04 and Debian 13 or newer. Downloading that `.deb` from the release and
+running `sudo apt install ./oas-buddy_X.Y.Z_amd64.deb` still works too, without updates.
+
 ### Arch Linux
 
 On Arch and its derivatives (CachyOS, Manjaro, EndeavourOS, …) download the package attached to the
