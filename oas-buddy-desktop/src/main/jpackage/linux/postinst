@@ -1,0 +1,67 @@
+#!/bin/sh
+# postinst script for APPLICATION_PACKAGE
+#
+# see: dh_installdeb(1)
+#
+# jpackage's own template, with the menu registration made survivable on a system that has no
+# desktop stack. Everything else is the template verbatim. The registration commands are
+# substituted in by jpackage rather than written here, so this file owns only the shell around
+# them and there is little to keep in step with a future JDK.
+#
+# Beware when editing: jpackage substitutes its placeholders everywhere in this file, comments
+# included, so naming one here would rewrite the sentence that explains it.
+
+set -e
+
+# summary of how this script can be called:
+#        * <postinst> `configure' <most-recently-configured-version>
+#        * <old-postinst> `abort-upgrade' <new version>
+#        * <conflictor's-postinst> `abort-remove' `in-favour' <package>
+#          <new-version>
+#        * <postinst> `abort-remove'
+#        * <deconfigured's-postinst> `abort-deconfigure' `in-favour'
+#          <failed-install-package> <version> `removing'
+#          <conflicting-package> <version>
+# for details, see https://www.debian.org/doc/debian-policy/ or
+# the debian-policy package
+
+package_type=deb
+LAUNCHER_AS_SERVICE_SCRIPTS
+
+case "$1" in
+    configure)
+        # The registration below runs xdg-desktop-menu, which walks the data directories looking
+        # for an "applications" directory it can write to and exits 3 ("No writable system menu
+        # directory found") when it finds none. A machine with no desktop stack installed - a
+        # container, a headless server, a stock Windows Subsystem for Linux distribution - has no
+        # /usr/share/applications at all, and that exit code aborts this script under "set -e",
+        # leaving the package unconfigured and dpkg in an error state (issue #118).
+        #
+        # Creating the directory is exactly what the writability test looks for, so the entry is
+        # really installed rather than merely skipped, and it is already in place for a desktop
+        # environment installed later. Failing to create it is not worth aborting over either,
+        # hence the fallback.
+        mkdir -p /usr/share/applications || true
+        # Belt and braces for whatever remains: a menu entry is cosmetic, a package that cannot be
+        # configured is not. The leading no-op keeps the subshell valid when the registration block
+        # is empty, which is what a build without a menu shortcut produces.
+        if ! (
+            :
+DESKTOP_COMMANDS_INSTALL
+        ); then
+            echo "APPLICATION_PACKAGE: could not register the application menu entry." >&2
+            echo "APPLICATION_PACKAGE: the application is installed; start it with /opt/oas-buddy/bin/oas-buddy" >&2
+        fi
+LAUNCHER_AS_SERVICE_COMMANDS_INSTALL
+    ;;
+
+    abort-upgrade|abort-remove|abort-deconfigure)
+    ;;
+
+    *)
+        echo "postinst called with unknown argument \`$1'" >&2
+        exit 1
+    ;;
+esac
+
+exit 0
