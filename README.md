@@ -95,6 +95,22 @@ every source apt uses. It carries the same `.deb` that is attached to each relea
 24.04, so it suits Ubuntu 24.04 and Debian 13 or newer. Downloading that `.deb` from the release and
 running `sudo apt install ./oas-buddy_X.Y.Z_amd64.deb` still works too, without updates.
 
+**On a machine with no desktop environment installed** — the Windows Subsystem for Linux, a
+container, a headless server — releases up to and including v2.0.1 failed to install, with
+`No writable system menu directory found` followed by `postinst maintainer script subprocess
+returned error exit status 3`. The package registers its application menu entry with
+`xdg-desktop-menu`, which gives up when there is no `/usr/share/applications` to write the entry
+into. Later releases create that directory and carry on regardless.
+
+If v2.0.1 is already installed and wedged, the fixed version cannot replace it on its own, because
+dpkg runs the *old* package's removal script first and that one fails the same way. Create the
+directory once, then upgrade:
+
+```
+sudo mkdir -p /usr/share/applications
+sudo apt install --reinstall oas-buddy
+```
+
 ### Arch Linux
 
 On Arch and its derivatives (CachyOS, Manjaro, EndeavourOS, …) download the package attached to the
@@ -136,10 +152,10 @@ sudo ln -s /opt/oas-buddy/bin/oas-buddy /usr/local/bin/oas-buddy
 
 `/usr/local/bin` is the right place for that — it is the FHS location for software the local
 admin installs, and it comes before `/usr/bin` on a default `PATH`. The packages deliberately
-don't create the link themselves: jpackage has no option for it, so it would mean vendoring
-jpackage's own Debian maintainer scripts and RPM spec template just to add one symlink, and
-Debian policy forbids a package writing into `/usr/local` in the first place. The same one-liner
-works for the portable app-image, pointed at wherever you unpacked it.
+don't create the link themselves: Debian policy forbids a package writing into `/usr/local` in the
+first place, and a package-owned link in `/usr/bin` would have to be created and cleaned up by the
+maintainer scripts for a file jpackage has no option to install. The same one-liner works for the
+portable app-image, pointed at wherever you unpacked it.
 
 Requires the OS-native packaging tool to be installed: `dpkg-deb`/`rpmbuild` on Linux, Xcode
 command line tools on macOS, or the [WiX Toolset](https://wixtoolset.org/) on Windows — all

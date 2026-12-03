@@ -1,0 +1,59 @@
+#!/bin/sh
+# prerm script for APPLICATION_PACKAGE
+#
+# see: dh_installdeb(1)
+#
+# jpackage's own template, with the menu deregistration made survivable on a system that has no
+# desktop stack - the counterpart to the postinst beside it, and the more important half: a stale
+# menu entry is a cosmetic problem, a package that cannot be removed is not. Everything else is
+# the template verbatim.
+#
+# Beware when editing: jpackage substitutes its placeholders everywhere in this file, comments
+# included, so naming one here would rewrite the sentence that explains it.
+
+set -e
+
+# summary of how this script can be called:
+#        * <prerm> `remove'
+#        * <old-prerm> `upgrade' <new-version>
+#        * <new-prerm> `failed-upgrade' <old-version>
+#        * <conflictor's-prerm> `remove' `in-favour' <package> <new-version>
+#        * <deconfigured's-prerm> `deconfigure' `in-favour'
+#          <package-being-installed> <version> `removing'
+#          <conflicting-package> <version>
+# for details, see https://www.debian.org/doc/debian-policy/ or
+# the debian-policy package
+
+
+package_type=deb
+COMMON_SCRIPTS
+DESKTOP_SCRIPTS
+LAUNCHER_AS_SERVICE_SCRIPTS
+
+case "$1" in
+    remove|upgrade|deconfigure)
+        # The deregistration below is guarded against removing a file another package also owns,
+        # but it still runs xdg-desktop-menu, which exits 3 when there is no writable system menu
+        # directory to remove the entry from (see the postinst beside this file, and issue #118).
+        # Under "set -e" that would fail the removal and leave the package wedged, so the failure
+        # is reported and removal carries on. The leading no-op keeps the subshell valid when the
+        # block is empty, which is what a build without a menu shortcut produces.
+        if ! (
+            :
+DESKTOP_COMMANDS_UNINSTALL
+        ); then
+            echo "APPLICATION_PACKAGE: could not remove the application menu entry." >&2
+        fi
+LAUNCHER_AS_SERVICE_COMMANDS_UNINSTALL
+    ;;
+
+    failed-upgrade)
+    ;;
+
+    *)
+        echo "prerm called with unknown argument \`$1'" >&2
+        exit 1
+    ;;
+esac
+
+exit 0

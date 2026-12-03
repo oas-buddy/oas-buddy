@@ -179,9 +179,10 @@
               <configuration>
                 <target>
                   <copy file="${project.build.directory}/${project.build.finalName}.jar" todir="${jpackage.input}"/>
-                  <!-- Rides along into the installed app dir so the Linux packages can install it
-                       into the hicolor theme as a genuinely scalable icon (see the postinst in
-                       src/main/jpackage/linux). Harmless on the other platforms. -->
+                  <!-- Rides along into the installed app dir so the Linux desktop entry can point
+                       Icon= at it by absolute path and give Linux a genuinely scalable icon (see
+                       src/main/jpackage/linux/oas-buddy.desktop). Harmless on the other
+                       platforms. -->
                   <copy file="${project.basedir}/src/main/icons/oas-buddy.svg" todir="${jpackage.input}"/>
                   <!-- Every JavaFX artifact resolves to two jars: the main one, which holds
                        nothing but a manifest, and the platform-classified one, which holds the
@@ -208,6 +209,10 @@
             <description>${project.description}</description>
             <icon>${jpackage.icon}</icon>
             <input>${jpackage.input}</input>
+            <!-- Every execution writes here, so it is stated once. Each one still repeats it,
+                 which is redundant but harmless; the plugin requires the parameter, which is
+                 what an IDE flags when only the executions carry it. -->
+            <destination>${jpackage.destination}</destination>
             <mainJar>${project.build.finalName}.jar</mainJar>
             <mainClass>${javafx.mainClass}</mainClass>
             <!-- jpackage puts every jar it finds in the input directory on the classpath,
@@ -261,8 +266,12 @@
               <name>oas-buddy</name>
               <!-- Supplies our oas-buddy.desktop, which points Icon= at the bundled SVG so the
                    Linux packages get a scalable icon. Applies to DEB, RPM and APP_IMAGE alike.
-                   jpackage looks the file up by app name, so the two have to agree. -->
+                   jpackage looks the file up by app name, so the two have to agree.
+                   It also supplies the DEB postinst and prerm, vendored from jpackage's own
+                   templates: the generated ones abort the install on a machine with no desktop
+                   stack, where registering the menu entry fails. Only the DEB reads those two. -->
               <resourceDir>${jpackage.resourceDir}</resourceDir>
+              <destination>${jpackage.destination}</destination>
             </configuration>
             <executions>
               <execution>
