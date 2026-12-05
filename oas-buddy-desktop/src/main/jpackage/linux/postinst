@@ -4,7 +4,8 @@
 # see: dh_installdeb(1)
 #
 # jpackage's own template, with the menu registration made survivable on a system that has no
-# desktop stack. Everything else is the template verbatim. The registration commands are
+# desktop stack, and a link that puts the launcher on PATH. Everything else is the template
+# verbatim. The registration commands are
 # substituted in by jpackage rather than written here, so this file owns only the shell around
 # them and there is little to keep in step with a future JDK.
 #
@@ -51,6 +52,17 @@ DESKTOP_COMMANDS_INSTALL
         ); then
             echo "APPLICATION_PACKAGE: could not register the application menu entry." >&2
             echo "APPLICATION_PACKAGE: the application is installed; start it with /opt/oas-buddy/bin/oas-buddy" >&2
+        fi
+        # Put the launcher on PATH (issue #121): /opt is not on it, and jpackage has no option for
+        # this. The link is ours to create only where nothing else stands - a file or a link to
+        # something else at that path belongs to someone else and is left alone. An upgrade finds
+        # our own link already there and simply renews it.
+        if [ ! -e /usr/bin/oas-buddy ] && [ ! -L /usr/bin/oas-buddy ] \
+                || [ "$(readlink /usr/bin/oas-buddy)" = /opt/oas-buddy/bin/oas-buddy ]; then
+            ln -sfn /opt/oas-buddy/bin/oas-buddy /usr/bin/oas-buddy
+        else
+            echo "APPLICATION_PACKAGE: /usr/bin/oas-buddy already exists and was left alone." >&2
+            echo "APPLICATION_PACKAGE: start the application with /opt/oas-buddy/bin/oas-buddy" >&2
         fi
 LAUNCHER_AS_SERVICE_COMMANDS_INSTALL
     ;;

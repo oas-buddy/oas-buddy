@@ -5,8 +5,8 @@
 #
 # jpackage's own template, with the menu deregistration made survivable on a system that has no
 # desktop stack - the counterpart to the postinst beside it, and the more important half: a stale
-# menu entry is a cosmetic problem, a package that cannot be removed is not. Everything else is
-# the template verbatim.
+# menu entry is a cosmetic problem, a package that cannot be removed is not. It also removes the
+# postinst's link to the launcher. Everything else is the template verbatim.
 #
 # Beware when editing: jpackage substitutes its placeholders everywhere in this file, comments
 # included, so naming one here would rewrite the sentence that explains it.
@@ -43,6 +43,12 @@ case "$1" in
 DESKTOP_COMMANDS_UNINSTALL
         ); then
             echo "APPLICATION_PACKAGE: could not remove the application menu entry." >&2
+        fi
+        # The postinst's link to the launcher, removed only when it is still ours. On an upgrade it
+        # stays: the new version's postinst renews it, and the command never goes missing between.
+        if [ "$1" != upgrade ] \
+                && [ "$(readlink /usr/bin/oas-buddy)" = /opt/oas-buddy/bin/oas-buddy ]; then
+            rm -f /usr/bin/oas-buddy
         fi
 LAUNCHER_AS_SERVICE_COMMANDS_UNINSTALL
     ;;

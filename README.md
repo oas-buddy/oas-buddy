@@ -142,20 +142,21 @@ updpkgsums && makepkg -si
 
 ### Running it from a terminal on Linux
 
-The `.deb` and `.rpm` install to `/opt/oas-buddy`, and the launcher is `/opt/oas-buddy/bin/oas-buddy`.
-The application menu entry is created for you; `/opt` is not on `PATH`, so for a command you can
-type, link it yourself:
+The `.deb`, the `.rpm` and the Arch package install to `/opt/oas-buddy` and put the launcher on
+`PATH` as `/usr/bin/oas-buddy`, so `oas-buddy` starts it (from v2.1.0 for the `.deb` and `.rpm`).
+The `.deb` leaves an existing `/usr/bin/oas-buddy` that is not its own link alone and says so;
+`/opt/oas-buddy/bin/oas-buddy` always works.
+
+The portable app-image has no installer to do this, so link it yourself, pointed at wherever you
+unpacked it:
 
 ```
-sudo ln -s /opt/oas-buddy/bin/oas-buddy /usr/local/bin/oas-buddy
+sudo ln -s /path/to/oas-buddy/bin/oas-buddy /usr/local/bin/oas-buddy
 ```
 
-`/usr/local/bin` is the right place for that — it is the FHS location for software the local
-admin installs, and it comes before `/usr/bin` on a default `PATH`. The packages deliberately
-don't create the link themselves: Debian policy forbids a package writing into `/usr/local` in the
-first place, and a package-owned link in `/usr/bin` would have to be created and cleaned up by the
-maintainer scripts for a file jpackage has no option to install. The same one-liner works for the
-portable app-image, pointed at wherever you unpacked it.
+`/usr/local/bin` is the FHS location for software the local admin installs, and it comes before
+`/usr/bin` on a default `PATH`. A link made there by hand for an older `.deb` or `.rpm` can stay
+or go; it points at the same launcher.
 
 Requires the OS-native packaging tool to be installed: `dpkg-deb`/`rpmbuild` on Linux, Xcode
 command line tools on macOS, or the [WiX Toolset](https://wixtoolset.org/) on Windows — all
