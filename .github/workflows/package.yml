@@ -174,6 +174,53 @@ jobs:
           git commit -m "Update to $VERSION"
           git push origin HEAD:master
 
+  install-test:
+    # Installs the .deb and .rpm the Linux job just made on bare systems and starts the app under
+    # Xvfb (tools/smoke-test-linux-package.sh). Bare, so that a library the package forgot to declare
+    # is not quietly there already: v2.0.3 installed fine and then failed to start on any system
+    # without GTK, since JavaFX's native libraries are invisible to jpackage (#110). This is also
+    # the only place the DEB's maintainer scripts really run: the apt job's install is simulated.
+    needs: jpackage
+    # Same reasoning as the aur job: only the Linux leg matters, and a missing artifact fails below.
+    if: ${{ !cancelled() }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: ubuntu:24.04
+            package: '*.deb'
+          - image: ubuntu:26.04
+            package: '*.deb'
+          - image: debian:13
+            package: '*.deb'
+          - image: fedora:latest
+            package: '*.rpm'
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    env:
+      PACKAGE_GLOB: ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: oas-buddy-ubuntu-24.04
+          path: artifact
+
+      - name: Install and start the package
+        shell: bash
+        run: |
+          # The glob is expanded here, unquoted on purpose; exactly one package is expected.
+          # shellcheck disable=SC2086
+          set -- artifact/$PACKAGE_GLOB
+          if [[ $# -ne 1 || ! -f "$1" ]]; then
+            echo "::error::expected one $PACKAGE_GLOB in the artifact, found: $*"
+            exit 1
+          fi
+          bash tools/smoke-test-linux-package.sh "$1"
+
   apt:
     # Builds the signed apt repository from the .deb the Linux job just made and checks it with real
     # apt. Runs on manual dispatch too, so a packaging change is tested without cutting a release;
