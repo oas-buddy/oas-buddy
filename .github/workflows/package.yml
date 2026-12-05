@@ -70,9 +70,10 @@ jobs:
         with:
           files: oas-buddy-desktop/target/dist/*
           # The release body: GitHub lists the PRs merged since the previous tag, grouped by label
-          # as .github/release.yml says. Only a release being created gets notes, so whichever
-          # matrix leg gets there first writes them and the others (and the aur job) leave them be.
-          generate_release_notes: true
+          # as .github/release.yml says. One leg only: softprops generates notes on every call and
+          # appends them to an existing release's body, so with all three legs asking, v2.0.4 got
+          # three copies. Whichever leg creates the release, this one adds the notes exactly once.
+          generate_release_notes: ${{ matrix.os == 'ubuntu-24.04' }}
 
   aur:
     # Builds the Arch package (oas-buddy-bin) from the app-image the Linux job just made, checks it
