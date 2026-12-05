@@ -36,6 +36,7 @@ class AppInfoTest {
                 () -> assertEquals("https://github.com/maddingo/oas-buddy#readme", info.readmeUrl()),
                 () -> assertEquals("https://github.com/maddingo/oas-buddy/graphs/contributors",
                         info.contributorsUrl()),
+                () -> assertEquals("https://github.com/maddingo/oas-buddy/releases", info.releasesUrl()),
                 () -> assertEquals("Copyright © 2026 OAS Buddy contributors", info.copyright()),
                 () -> assertEquals("Apache License, Version 2.0", info.licenseName()),
                 () -> assertEquals("https://www.apache.org/licenses/LICENSE-2.0.txt", info.licenseUrl()),
@@ -94,6 +95,29 @@ class AppInfoTest {
                         read("inceptionYear=2026\norganization=OAS Buddy contributors\n").copyright()),
                 () -> assertEquals("",
                         read("inceptionYear=2026\norganization=${project.organization.name}\n").copyright()));
+    }
+
+    @Test
+    void aReleasedVersionLinksToTheReleaseForItsOwnTag() {
+        AppInfo info = read("version=2.1.0\nreleasesUrl=https://example.com/releases\n");
+
+        assertEquals("https://example.com/releases/tag/v2.1.0", info.releaseNotesUrl());
+    }
+
+    @Test
+    void aBuildThatWasNeverReleasedLinksToAllReleases() {
+        assertAll(
+                () -> assertEquals("https://example.com/releases",
+                        read("version=2.1.0-SNAPSHOT\nreleasesUrl=https://example.com/releases\n").releaseNotesUrl()),
+                () -> assertEquals("https://example.com/releases",
+                        read("version=${project.version}\nreleasesUrl=https://example.com/releases\n").releaseNotesUrl()));
+    }
+
+    @Test
+    void noReleasesUrlMeansNoReleaseNotesLink() {
+        assertAll(
+                () -> assertEquals("", read("version=2.1.0\n").releaseNotesUrl()),
+                () -> assertEquals("", AppInfo.read(null).releaseNotesUrl()));
     }
 
     private static AppInfo read(String properties) {
