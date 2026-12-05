@@ -47,7 +47,7 @@
          path that does not exist. The desktop module filters this into version.properties to build
          the About dialog's links. Verified with Maven 3.9.16, where the documented
          child.project.url.inherit.append.path="false" attribute does not suppress the append. -->
-    <repository.url>https://github.com/maddingo/oas-buddy</repository.url>
+    <repository.url>https://github.com/oas-buddy/oas-buddy</repository.url>
 
     <!-- CI-friendly version: overridden with -Drevision=X.Y.Z when building a release; the
          default here is what every ordinary local/CI build (test, package) uses. -->

@@ -53,7 +53,7 @@ class MainAppAboutTest extends ApplicationTest {
         interact(releaseNotes::fire);
 
         assertEquals(List.of(AppInfo.load().releaseNotesUrl()), opened);
-        assertEquals("https://github.com/maddingo/oas-buddy/releases", opened.getFirst());
+        assertEquals("https://github.com/oas-buddy/oas-buddy/releases", opened.getFirst());
     }
 
     /**
