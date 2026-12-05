@@ -71,6 +71,7 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.RadioMenuItem;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
+import javafx.scene.control.SplitPane;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
@@ -103,6 +104,12 @@ public class MainApp extends Application {
     private static final String THEME_DARK = "dark";
     private static final String THEME_LIGHT = "light";
     private static final String APP_NAME = "OAS Buddy";
+    private static final double WINDOW_WIDTH = 1100;
+    private static final double WINDOW_HEIGHT = 750;
+    /** The outline's width in a new window; the user drags the divider from there. */
+    static final double OUTLINE_WIDTH = 240;
+    static final double OUTLINE_MIN_WIDTH = 120;
+    static final double EDITOR_MIN_WIDTH = 300;
     /** Outline labels, also the keys {@link #refreshAndSelect} finds a node by. */
     private static final String SCHEMAS = "Schemas";
     private static final String PATHS = "Paths";
@@ -180,7 +187,7 @@ public class MainApp extends Application {
                 showPane(newItem.getValue().paneSupplier().get());
             }
         });
-        outlineView.setPrefWidth(240);
+        outlineView.setMinWidth(OUTLINE_MIN_WIDTH);
         outlineView.getStyleClass().add(Styles.DENSE);
 
         centerHolder = new BorderPane();
@@ -200,16 +207,30 @@ public class MainApp extends Application {
         VBox validationBox = new VBox(6, validationHeader, validationList);
         validationBox.setPadding(new Insets(10, 12, 12, 12));
 
-        root.setLeft(outlineView);
-        root.setCenter(centerHolder);
+        root.setCenter(outlineSplit(outlineView, centerHolder));
         root.setBottom(new VBox(new Separator(), validationBox));
 
         refreshOutline();
 
         updateWindowState();
         stage.getIcons().addAll(AppIcon.icons(16, 32, 48, 64, 128, 256));
-        stage.setScene(new Scene(root, 1100, 750));
+        stage.setScene(new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT));
         stage.show();
+    }
+
+    /**
+     * The outline beside the editor, with a divider the user can drag (#123). Only the editor
+     * follows the window when it is resized: the outline keeps whatever width it was given, since
+     * a wider window is room for the form, not for the tree. Each side has a minimum width, so the
+     * divider can be dragged far but never hides either one.
+     */
+    static SplitPane outlineSplit(Node outline, Region editor) {
+        editor.setMinWidth(EDITOR_MIN_WIDTH);
+        SplitPane split = new SplitPane(outline, editor);
+        split.setId("outline-split");
+        SplitPane.setResizableWithParent(outline, false);
+        split.setDividerPositions(OUTLINE_WIDTH / WINDOW_WIDTH);
+        return split;
     }
 
     private static Node spacer() {
