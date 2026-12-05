@@ -28,10 +28,10 @@ class AboutDialogTest extends ApplicationTest {
 
     private static final AppInfo COMPLETE = new AppInfo(
             "OAS Buddy", "1.2.0", "An OpenAPI Specification editor.",
-            "https://github.com/maddingo/oas-buddy",
-            "https://github.com/maddingo/oas-buddy#readme",
-            "https://github.com/maddingo/oas-buddy/graphs/contributors",
-            "https://github.com/maddingo/oas-buddy/releases",
+            "https://github.com/oas-buddy/oas-buddy",
+            "https://github.com/oas-buddy/oas-buddy#readme",
+            "https://github.com/oas-buddy/oas-buddy/graphs/contributors",
+            "https://github.com/oas-buddy/oas-buddy/releases",
             "Copyright © 2026 OAS Buddy contributors",
             "Apache License, Version 2.0", "https://www.apache.org/licenses/LICENSE-2.0.txt",
             List.of(new AppInfo.Person("Martin Goldhahn", "https://github.com/maddingo"),
@@ -81,11 +81,11 @@ class AboutDialogTest extends ApplicationTest {
         });
 
         assertEquals(List.of(
-                "https://github.com/maddingo/oas-buddy",
-                "https://github.com/maddingo/oas-buddy#readme",
+                "https://github.com/oas-buddy/oas-buddy",
+                "https://github.com/oas-buddy/oas-buddy#readme",
                 "https://www.apache.org/licenses/LICENSE-2.0.txt",
-                "https://github.com/maddingo/oas-buddy/graphs/contributors",
-                "https://github.com/maddingo/oas-buddy/releases/tag/v1.2.0"), opened);
+                "https://github.com/oas-buddy/oas-buddy/graphs/contributors",
+                "https://github.com/oas-buddy/oas-buddy/releases/tag/v1.2.0"), opened);
     }
 
     @Test

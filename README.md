@@ -2,7 +2,7 @@
 
 <img src="docs/branding/oas-buddy-icon.svg" width="88" align="left" alt="">
 
-[![CI](https://github.com/maddingo/oas-buddy/actions/workflows/ci.yml/badge.svg)](https://github.com/maddingo/oas-buddy/actions/workflows/ci.yml)
+[![CI](https://github.com/oas-buddy/oas-buddy/actions/workflows/ci.yml/badge.svg)](https://github.com/oas-buddy/oas-buddy/actions/workflows/ci.yml)
 
 A desktop editor for OpenAPI Specification (OAS) documents.
 
