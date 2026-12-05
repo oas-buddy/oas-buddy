@@ -123,6 +123,9 @@ public final class AboutDialog {
         if (!info.readmeUrl().isEmpty()) {
             row.getChildren().add(link("README", "about-link-readme", info.readmeUrl(), browse));
         }
+        if (!info.releaseNotesUrl().isEmpty()) {
+            row.getChildren().add(link("Release notes", "about-link-release-notes", info.releaseNotesUrl(), browse));
+        }
         return row.getChildren().isEmpty() ? null : row;
     }
 

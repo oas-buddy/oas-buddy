@@ -27,7 +27,7 @@ import java.util.Properties;
  * the About dialog renders by leaving that line out.
  */
 public record AppInfo(String name, String version, String description, String url, String readmeUrl,
-                      String contributorsUrl, String copyright, String licenseName, String licenseUrl,
+                      String contributorsUrl, String releasesUrl, String copyright, String licenseName, String licenseUrl,
                       List<Person> developers) {
 
     static final String RESOURCE = "/no/maddin/oasbuddy/desktop/version.properties";
@@ -47,6 +47,22 @@ public record AppInfo(String name, String version, String description, String ur
 
     /** Someone credited in the About dialog; {@code url} may be empty. */
     public record Person(String name, String url) {
+    }
+
+    /**
+     * Where this build's release notes are: the GitHub Release for its own tag, or the list of all
+     * releases when there is no such tag — a {@code -SNAPSHOT} or an unfiltered build was never
+     * released. Empty when the build did not resolve the releases url at all.
+     *
+     * <p>Decided here rather than in {@code version.properties}, because resource filtering has no
+     * conditionals. The tag name follows {@code release.yml}, which tags version X.Y.Z as
+     * {@code vX.Y.Z}.
+     */
+    public String releaseNotesUrl() {
+        if (releasesUrl.isEmpty() || UNKNOWN_VERSION.equals(version) || version.endsWith("-SNAPSHOT")) {
+            return releasesUrl;
+        }
+        return releasesUrl + "/tag/v" + version;
     }
 
     /** Reads the build metadata off the classpath, falling back rather than failing. */
@@ -73,6 +89,7 @@ public record AppInfo(String name, String version, String description, String ur
                 value(properties, "url"),
                 value(properties, "readmeUrl"),
                 value(properties, "contributorsUrl"),
+                value(properties, "releasesUrl"),
                 year.isEmpty() || organization.isEmpty() ? "" : "Copyright © " + year + " " + organization,
                 value(properties, "licenseName"),
                 value(properties, "licenseUrl"),

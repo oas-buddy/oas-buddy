@@ -69,6 +69,10 @@ jobs:
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
         with:
           files: oas-buddy-desktop/target/dist/*
+          # The release body: GitHub lists the PRs merged since the previous tag, grouped by label
+          # as .github/release.yml says. Only a release being created gets notes, so whichever
+          # matrix leg gets there first writes them and the others (and the aur job) leave them be.
+          generate_release_notes: true
 
   aur:
     # Builds the Arch package (oas-buddy-bin) from the app-image the Linux job just made, checks it

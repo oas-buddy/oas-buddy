@@ -1,0 +1,25 @@
+# How GitHub groups the release notes it generates for a release (package.yml asks for them).
+# Each merged PR since the previous tag is listed under the first category whose label it carries,
+# with its title as the line — so a PR's title and label are its release note.
+changelog:
+  exclude:
+    labels:
+      - duplicate
+      - invalid
+      - wontfix
+  categories:
+    - title: New features
+      labels:
+        - enhancement
+    - title: Bug fixes
+      labels:
+        - bug
+    - title: Documentation
+      labels:
+        - documentation
+    - title: Dependencies
+      labels:
+        - dependencies
+    - title: Other changes
+      labels:
+        - "*"

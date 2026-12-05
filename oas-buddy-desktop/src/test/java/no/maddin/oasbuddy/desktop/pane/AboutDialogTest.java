@@ -31,6 +31,7 @@ class AboutDialogTest extends ApplicationTest {
             "https://github.com/maddingo/oas-buddy",
             "https://github.com/maddingo/oas-buddy#readme",
             "https://github.com/maddingo/oas-buddy/graphs/contributors",
+            "https://github.com/maddingo/oas-buddy/releases",
             "Copyright © 2026 OAS Buddy contributors",
             "Apache License, Version 2.0", "https://www.apache.org/licenses/LICENSE-2.0.txt",
             List.of(new AppInfo.Person("Martin Goldhahn", "https://github.com/maddingo"),
@@ -38,7 +39,7 @@ class AboutDialogTest extends ApplicationTest {
 
     /** What an unfiltered classpath leaves AppInfo with: a fallback version and nothing else. */
     private static final AppInfo UNRESOLVED = new AppInfo(
-            "", AppInfo.UNKNOWN_VERSION, "", "", "", "", "", "", "", List.of());
+            "", AppInfo.UNKNOWN_VERSION, "", "", "", "", "", "", "", "", List.of());
 
     private final List<String> opened = new ArrayList<>();
     private Stage stage;
@@ -76,13 +77,15 @@ class AboutDialogTest extends ApplicationTest {
             link("#about-link-readme").fire();
             link("#about-link-license").fire();
             link("#about-link-contributors").fire();
+            link("#about-link-release-notes").fire();
         });
 
         assertEquals(List.of(
                 "https://github.com/maddingo/oas-buddy",
                 "https://github.com/maddingo/oas-buddy#readme",
                 "https://www.apache.org/licenses/LICENSE-2.0.txt",
-                "https://github.com/maddingo/oas-buddy/graphs/contributors"), opened);
+                "https://github.com/maddingo/oas-buddy/graphs/contributors",
+                "https://github.com/maddingo/oas-buddy/releases/tag/v1.2.0"), opened);
     }
 
     @Test
@@ -128,6 +131,7 @@ class AboutDialogTest extends ApplicationTest {
                 () -> assertTrue(lookup("#about-description").tryQuery().isEmpty(), "empty description shown"),
                 () -> assertTrue(lookup("#about-link-repository").tryQuery().isEmpty(), "dead repository link"),
                 () -> assertTrue(lookup("#about-link-license").tryQuery().isEmpty(), "dead license link"),
+                () -> assertTrue(lookup("#about-link-release-notes").tryQuery().isEmpty(), "dead release notes link"),
                 () -> assertTrue(lookup("#about-developer-0").tryQuery().isEmpty(), "credited nobody as somebody"));
     }
 

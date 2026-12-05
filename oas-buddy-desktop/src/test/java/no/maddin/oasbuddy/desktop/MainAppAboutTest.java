@@ -41,6 +41,22 @@ class MainAppAboutTest extends ApplicationTest {
     }
 
     /**
+     * The test classpath is filtered from the reactor's {@code -SNAPSHOT} version, which was never
+     * tagged, so the menu opens the list of all releases.
+     */
+    @Test
+    void theHelpMenuOffersTheReleaseNotes() {
+        List<String> opened = new ArrayList<>();
+        app.setLinkOpener(opened::add);
+
+        MenuItem releaseNotes = menuItem("Help", "Release Notes");
+        interact(releaseNotes::fire);
+
+        assertEquals(List.of(AppInfo.load().releaseNotesUrl()), opened);
+        assertEquals("https://github.com/maddingo/oas-buddy/releases", opened.getFirst());
+    }
+
+    /**
      * Never let a test reach the real link opener: HostServices exists even for an application
      * JavaFX did not launch, and it opens the url in the developer's running browser.
      */

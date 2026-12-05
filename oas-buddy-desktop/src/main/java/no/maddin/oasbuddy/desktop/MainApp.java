@@ -263,7 +263,12 @@ public class MainApp extends Application {
         MenuItem about = new MenuItem("About OAS Buddy");
         about.setOnAction(e -> aboutAction.run());
 
-        Menu helpMenu = new Menu("Help", null, about);
+        String releaseNotesUrl = AppInfo.load().releaseNotesUrl();
+        MenuItem releaseNotes = new MenuItem("Release Notes");
+        releaseNotes.setDisable(releaseNotesUrl.isEmpty());
+        releaseNotes.setOnAction(e -> browse(releaseNotesUrl));
+
+        Menu helpMenu = new Menu("Help", null, releaseNotes, about);
 
         return new MenuBar(fileMenu, documentMenu, viewMenu, helpMenu);
     }
