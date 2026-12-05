@@ -92,8 +92,15 @@ sudo apt update && sudo apt install oas-buddy
 
 The repository is signed, and the key is trusted for this repository only (`Signed-By`), not for
 every source apt uses. It carries the same `.deb` that is attached to each release, built on Ubuntu
-24.04, so it suits Ubuntu 24.04 and Debian 13 or newer. Downloading that `.deb` from the release and
+24.04. Each release's `.deb` is installed and started on Ubuntu 24.04 LTS, Ubuntu 26.04 LTS and
+Debian 13 before it ships (and the `.rpm` on Fedora). Downloading that `.deb` from the release and
 running `sudo apt install ./oas-buddy_X.Y.Z_amd64.deb` still works too, without updates.
+
+Up to and including v2.0.3, the packages did not declare the GTK and OpenGL libraries JavaFX needs.
+On a desktop they are installed anyway; on a system without them (a server, a container, WSL) the
+app installed but then stopped with `Unable to load glass GTK library`. Installing `libgtk-3-0t64
+libgl1 libxxf86vm1` (or Fedora's `gtk3 libglvnd-glx libXxf86vm`) fixes an older version; later
+releases pull them in themselves.
 
 **On a machine with no desktop environment installed** — the Windows Subsystem for Linux, a
 container, a headless server — releases up to and including v2.0.1 failed to install, with

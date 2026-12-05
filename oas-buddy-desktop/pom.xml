@@ -31,6 +31,11 @@
          All three are generated from docs/branding/oas-buddy-icon.svg by tools/generate-icons.sh. -->
     <jpackage.icon>${project.basedir}/src/main/icons/oas-buddy.png</jpackage.icon>
     <jpackage.resourceDir>${project.basedir}/src/main/jpackage/linux</jpackage.resourceDir>
+    <!-- The Linux packages' declared dependencies, see the jpackage-linux profile. Recomputed by
+         readelf over the app-image and JavaFX's native libraries (unpacked from its jars), minus
+         what the bundle ships itself and the C library. -->
+    <jpackage.debDependencies>libatk1.0-0t64, libcairo-gobject2, libcairo2, libfontconfig1, libfreetype6, libgdk-pixbuf-2.0-0, libgl1, libglib2.0-0t64, libgtk-3-0t64, libpango-1.0-0, libpangocairo-1.0-0, libpangoft2-1.0-0, libxxf86vm1</jpackage.debDependencies>
+    <jpackage.rpmDependencies>libasound.so.2()(64bit), libatk-1.0.so.0()(64bit), libcairo-gobject.so.2()(64bit), libcairo.so.2()(64bit), libfontconfig.so.1()(64bit), libfreetype.so.6()(64bit), libgdk-3.so.0()(64bit), libgdk_pixbuf-2.0.so.0()(64bit), libgio-2.0.so.0()(64bit), libglib-2.0.so.0()(64bit), libGL.so.1()(64bit), libgobject-2.0.so.0()(64bit), libgthread-2.0.so.0()(64bit), libgtk-3.so.0()(64bit), libpango-1.0.so.0()(64bit), libpangocairo-1.0.so.0()(64bit), libpangoft2-1.0.so.0()(64bit), libX11.so.6()(64bit), libXext.so.6()(64bit), libXi.so.6()(64bit), libXrender.so.1()(64bit), libXtst.so.6()(64bit), libXxf86vm.so.1()(64bit)</jpackage.rpmDependencies>
   </properties>
 
   <dependencies>
@@ -287,6 +292,16 @@
                   <linuxAppCategory>Development</linuxAppCategory>
                   <linuxDebMaintainer>mgoldhahn@gmail.com</linuxDebMaintainer>
                   <linuxShortcut>true</linuxShortcut>
+                  <!-- What JavaFX's native libraries link against (issue #110). jpackage derives a
+                       DEB's dependencies from the libraries it finds in the bundle, but JavaFX
+                       unpacks its own from its jars at run time, so it never sees them: without
+                       this list the package installs on a system without GTK and then fails with
+                       "Unable to load glass GTK library". The Java runtime's own libraries (X11,
+                       ALSA, ...) are still detected and added by jpackage.
+                       Same names on Ubuntu 24.04, Ubuntu 26.04 and Debian 13, checked per release
+                       by which package owns each library; package.yml installs and starts the
+                       package on each of them. -->
+                  <linuxPackageDeps>${jpackage.debDependencies}</linuxPackageDeps>
                 </configuration>
               </execution>
               <execution>
@@ -302,6 +317,12 @@
                   <linuxAppCategory>Development</linuxAppCategory>
                   <linuxRpmLicenseType>Apache-2.0</linuxRpmLicenseType>
                   <linuxShortcut>true</linuxShortcut>
+                  <!-- Every system library the bundle needs, JavaFX's and the Java runtime's alike,
+                       named by library (soname) rather than by package, so the one list holds on
+                       Fedora, RHEL and openSUSE, whose package names differ. jpackage's own
+                       detection asks the build host's rpm database, which is empty on the Ubuntu
+                       runner that builds this, so on its own the package declared nothing. -->
+                  <linuxPackageDeps>${jpackage.rpmDependencies}</linuxPackageDeps>
                 </configuration>
               </execution>
               <execution>
