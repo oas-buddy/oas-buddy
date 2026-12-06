@@ -26,8 +26,12 @@
       <artifactId>jackson-dataformat-yaml</artifactId>
     </dependency>
     <dependency>
-      <groupId>io.swagger.parser.v3</groupId>
-      <artifactId>swagger-parser</artifactId>
+      <groupId>io.openapiprocessor</groupId>
+      <artifactId>openapi-parser</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.openapiprocessor</groupId>
+      <artifactId>io-jackson</artifactId>
     </dependency>
     <dependency>
       <groupId>org.ec4j.core</groupId>

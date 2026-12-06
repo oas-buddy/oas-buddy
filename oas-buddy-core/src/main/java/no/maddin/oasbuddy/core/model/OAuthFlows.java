@@ -3,12 +3,14 @@ package no.maddin.oasbuddy.core.model;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.JsonNodes;
 import no.maddin.oasbuddy.core.document.LazyObjectNode;
+import no.maddin.oasbuddy.core.document.OasVersion;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
- * The {@code flows} object of an oauth2 security scheme: up to four named flows, each with its own
+ * The {@code flows} object of an oauth2 security scheme: up to four named flows (five from OAS 3.2), each with its own
  * URLs and scopes.
  */
 public final class OAuthFlows {
@@ -16,6 +18,9 @@ public final class OAuthFlows {
     /** The flows OAS 3.0 defines, in the order the spec lists them. */
     public static final List<String> FLOW_NAMES =
             List.of("implicit", "password", "clientCredentials", "authorizationCode");
+
+    /** The device authorization flow (RFC 8628), which OAS 3.2 added. */
+    public static final String DEVICE_AUTHORIZATION = "deviceAuthorization";
 
     /**
      * Which URLs each flow carries. Kept here rather than in the editor so the form renders what
@@ -27,12 +32,22 @@ public final class OAuthFlows {
             "password", List.of(OAuthFlowUrl.TOKEN_URL, OAuthFlowUrl.REFRESH_URL),
             "clientCredentials", List.of(OAuthFlowUrl.TOKEN_URL, OAuthFlowUrl.REFRESH_URL),
             "authorizationCode", List.of(OAuthFlowUrl.AUTHORIZATION_URL, OAuthFlowUrl.TOKEN_URL,
+                    OAuthFlowUrl.REFRESH_URL),
+            DEVICE_AUTHORIZATION, List.of(OAuthFlowUrl.DEVICE_AUTHORIZATION_URL, OAuthFlowUrl.TOKEN_URL,
                     OAuthFlowUrl.REFRESH_URL));
 
     private final LazyObjectNode node;
 
     public OAuthFlows(LazyObjectNode node) {
         this.node = node;
+    }
+
+    /** The flows a document of the given version can declare, in the order the spec lists them. */
+    public static List<String> flowNames(OasVersion version) {
+        if (!version.isAtLeast(OasVersion.V3_2)) {
+            return FLOW_NAMES;
+        }
+        return Stream.concat(FLOW_NAMES.stream(), Stream.of(DEVICE_AUTHORIZATION)).toList();
     }
 
     /** The URLs the named flow defines, or empty for a name the spec does not know. */

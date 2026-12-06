@@ -82,7 +82,7 @@ public final class Oas31To30 implements ConversionStep {
                     "components.pathItems" + NOT_IN_30, null, conflicts);
             moveMutualTls(components, conflicts);
         }
-        SchemaWalker.walk(root, OasVersion.V3_1, (schema, location) -> {
+        SchemaWalker.walk(root, (schema, location) -> {
             Kept.restore(schema, List.of(NULLABLE));
             Kept.restoreIf(schema, Oas30To31.EXCLUSIVE_MINIMUM, JsonNode::isBoolean);
             Kept.restoreIf(schema, Oas30To31.EXCLUSIVE_MAXIMUM, JsonNode::isBoolean);

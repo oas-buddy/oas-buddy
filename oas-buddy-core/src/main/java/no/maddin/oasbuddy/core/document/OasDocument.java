@@ -33,6 +33,8 @@ public final class OasDocument {
         this.format = format;
     }
 
+    private static final String SELF = "$self";
+
     public static OasDocument wrap(ObjectNode root, DocumentFormat format) {
         return new OasDocument(root, format);
     }
@@ -42,14 +44,8 @@ public final class OasDocument {
         return newDocument(format, OasVersion.V3_0);
     }
 
-    /**
-     * A new, minimal document of the given version. Swagger 2.0 is refused: it is only ever
-     * imported, never created or written.
-     */
+    /** A new, minimal document of the given version. */
     public static OasDocument newDocument(DocumentFormat format, OasVersion version) {
-        if (version == OasVersion.V2_0) {
-            throw new IllegalArgumentException("Swagger 2.0 documents can only be imported, not created");
-        }
         ObjectNode root = JsonNodeFactory.instance.objectNode();
         root.put(version.key(), version.newDocumentVersion());
         ObjectNode info = JsonNodes.objectChild(root, "info");
@@ -83,6 +79,28 @@ public final class OasDocument {
      */
     public Optional<OasVersion> getVersion() {
         return OasVersion.detect(root);
+    }
+
+    /**
+     * The document's own URI, the base for its relative references (OAS 3.2). {@code null} when
+     * absent.
+     */
+    public String getSelf() {
+        return JsonNodes.text(root, SELF);
+    }
+
+    /**
+     * Sets {@code $self}; {@code null} removes it. A new one goes right after {@code openapi}, where a
+     * 3.2 document puts it, not at the end of the root.
+     */
+    public void setSelf(String self) {
+        if (self == null) {
+            root.remove(SELF);
+        } else if (root.has(SELF)) {
+            root.put(SELF, self);
+        } else {
+            JsonNodes.setAfter(root, "openapi", SELF, root.textNode(self));
+        }
     }
 
     public String getOpenApiVersion() {

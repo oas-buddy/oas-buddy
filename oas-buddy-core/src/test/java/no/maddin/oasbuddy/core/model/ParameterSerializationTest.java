@@ -6,6 +6,7 @@ import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.DocumentReader;
 import no.maddin.oasbuddy.core.document.DocumentWriter;
 import no.maddin.oasbuddy.core.document.OasDocument;
+import no.maddin.oasbuddy.core.document.OasVersion;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -22,12 +23,12 @@ class ParameterSerializationTest {
 
     @Test
     void theSpecStatesWhichStylesEachLocationAllowsAndTheirDefaults() {
-        assertEquals(List.of("matrix", "label", "simple"), ParameterStyles.validFor("path"));
+        assertEquals(List.of("matrix", "label", "simple"), ParameterStyles.validFor("path", OasVersion.V3_0));
         assertEquals(List.of("form", "spaceDelimited", "pipeDelimited", "deepObject"),
-                ParameterStyles.validFor("query"));
-        assertEquals(List.of("simple"), ParameterStyles.validFor("header"));
-        assertEquals(List.of("form"), ParameterStyles.validFor("cookie"));
-        assertTrue(ParameterStyles.validFor("nowhere").isEmpty());
+                ParameterStyles.validFor("query", OasVersion.V3_0));
+        assertEquals(List.of("simple"), ParameterStyles.validFor("header", OasVersion.V3_0));
+        assertEquals(List.of("form"), ParameterStyles.validFor("cookie", OasVersion.V3_0));
+        assertTrue(ParameterStyles.validFor("nowhere", OasVersion.V3_0).isEmpty());
 
         assertEquals("simple", ParameterStyles.defaultFor("path"));
         assertEquals("form", ParameterStyles.defaultFor("query"));
@@ -45,11 +46,11 @@ class ParameterSerializationTest {
         parameter.setIn("query");
         parameter.setStyle("deepObject");
 
-        parameter.setIn("path");
+        parameter.changeIn("path", OasVersion.V3_0);
         assertNull(parameter.getStyle());
 
         parameter.setStyle("matrix");
-        parameter.setIn("path");
+        parameter.changeIn("path", OasVersion.V3_0);
         assertEquals("matrix", parameter.getStyle(), "still valid, kept");
     }
 
@@ -59,10 +60,52 @@ class ParameterSerializationTest {
         parameter.setAllowReserved(true);
         parameter.setAllowEmptyValue(true);
 
-        parameter.setIn("header");
+        parameter.changeIn("header", OasVersion.V3_1);
 
         assertFalse(node.has("allowReserved"));
         assertFalse(node.has("allowEmptyValue"));
+    }
+
+    /** OAS 3.2 allows allowReserved in every location; allowEmptyValue stays a query parameter's. */
+    @Test
+    void in32ChangingAwayFromQueryKeepsAllowReserved() {
+        parameter.setIn("query");
+        parameter.setAllowReserved(true);
+        parameter.setAllowEmptyValue(true);
+
+        parameter.changeIn("header", OasVersion.V3_2);
+
+        assertTrue(parameter.isAllowReserved());
+        assertFalse(node.has("allowEmptyValue"));
+        assertTrue(ParameterStyles.allowsReserved("cookie", OasVersion.V3_2));
+        assertFalse(ParameterStyles.allowsReserved("cookie", OasVersion.V3_1));
+        assertFalse(ParameterStyles.allowsReserved("nowhere", OasVersion.V3_2));
+    }
+
+    /** The cookie style exists from 3.2 on; leaving cookie drops it as any style the location lacks. */
+    @Test
+    void theCookieStyleIsValidFrom32() {
+        assertEquals(List.of("form", "cookie"), ParameterStyles.validFor("cookie", OasVersion.V3_2));
+        parameter.setIn("cookie");
+        parameter.setStyle("cookie");
+
+        parameter.changeIn("cookie", OasVersion.V3_2);
+        assertEquals("cookie", parameter.getStyle(), "still valid in 3.2, kept");
+
+        parameter.changeIn("query", OasVersion.V3_2);
+        assertNull(parameter.getStyle());
+    }
+
+    @Test
+    void setInSetsOnlyTheLocation() {
+        parameter.setIn("query");
+        parameter.setStyle("deepObject");
+        parameter.setAllowEmptyValue(true);
+
+        parameter.setIn("path");
+
+        assertEquals("deepObject", parameter.getStyle());
+        assertTrue(node.has("allowEmptyValue"));
     }
 
     @Test
@@ -71,7 +114,7 @@ class ParameterSerializationTest {
         parameter.setStyle("form");
         parameter.setAllowReserved(true);
 
-        parameter.setIn("typo");
+        parameter.changeIn("typo", OasVersion.V3_0);
 
         assertEquals("form", parameter.getStyle());
         assertTrue(parameter.isAllowReserved());

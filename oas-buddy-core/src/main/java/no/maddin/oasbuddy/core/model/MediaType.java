@@ -51,4 +51,13 @@ public final class MediaType {
     public MediaTypeExamples getExamples() {
         return new MediaTypeExamples(node);
     }
+
+    /** A description of the media type (OAS 3.2); {@code null} removes it. */
+    public String getDescription() {
+        return JsonNodes.text(node, "description");
+    }
+
+    public void setDescription(String description) {
+        JsonNodes.setText(node, "description", description);
+    }
 }

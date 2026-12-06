@@ -1,6 +1,5 @@
 package no.maddin.oasbuddy.core.convert;
 
-import no.maddin.oasbuddy.core.model.HttpMethod;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,12 +46,8 @@ public final class Location {
         return String.join(SEPARATOR, parts);
     }
 
+    /** Including {@code query}, the method OAS 3.2 added. */
     private static boolean isMethod(String field) {
-        for (HttpMethod method : HttpMethod.values()) {
-            if (method.fieldName().equals(field)) {
-                return true;
-            }
-        }
-        return false;
+        return OasObjects.OPERATIONS.contains(field);
     }
 }

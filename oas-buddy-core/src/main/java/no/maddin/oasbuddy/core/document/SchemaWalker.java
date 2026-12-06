@@ -15,8 +15,8 @@ import java.util.Set;
  * for schema keywords anywhere: a property may well be <em>named</em> {@code minLength} or
  * {@code nullable}, and that is not a keyword.
  *
- * <p>Reusable schemas live under {@code components.schemas} in 3.x and under {@code definitions} in
- * Swagger 2.0; everywhere else every version reaches a schema through a {@code schema} key (a
+ * <p>Reusable schemas live under {@code components.schemas}; everywhere else a schema is reached
+ * through a {@code schema} key (a
  * parameter, a media type, a header — including inside callbacks and webhooks). Within a schema the
  * walk follows {@code properties}, {@code items}, {@code additionalProperties}, {@code not},
  * {@code allOf}, {@code anyOf} and {@code oneOf}. Example data ({@code example}, {@code examples},
@@ -43,7 +43,6 @@ public final class SchemaWalker {
     private static final Set<String> SCHEMA_LISTS = Set.of("allOf", "anyOf", "oneOf");
     private static final Set<String> DATA = Set.of("example", "examples", "default", "enum");
 
-    private static final String DEFINITIONS = "definitions";
     private static final String COMPONENTS = "components";
     private static final String SCHEMAS = "schemas";
 
@@ -54,17 +53,12 @@ public final class SchemaWalker {
         this.visitor = visitor;
     }
 
-    public static void walk(ObjectNode root, OasVersion version, Visitor visitor) {
-        new SchemaWalker(visitor).walkRoot(root, version);
+    public static void walk(ObjectNode root, Visitor visitor) {
+        new SchemaWalker(visitor).walkRoot(root);
     }
 
-    private void walkRoot(ObjectNode root, OasVersion version) {
-        boolean swagger20 = version == OasVersion.V2_0;
-        if (swagger20) {
-            descend(DEFINITIONS, () -> eachSchemaIn(root.get(DEFINITIONS)));
-        } else {
-            descend(COMPONENTS, () -> descend(SCHEMAS, () -> eachSchemaIn(root.path(COMPONENTS).get(SCHEMAS))));
-        }
+    private void walkRoot(ObjectNode root) {
+        descend(COMPONENTS, () -> descend(SCHEMAS, () -> eachSchemaIn(root.path(COMPONENTS).get(SCHEMAS))));
         for (String key : JsonNodes.fieldNames(root)) {
             if (key.equals(COMPONENTS)) {
                 descend(key, () -> {
@@ -74,7 +68,7 @@ public final class SchemaWalker {
                         }
                     }
                 });
-            } else if (!key.equals(DEFINITIONS) && !isExtension(key)) {
+            } else if (!isExtension(key)) {
                 descend(key, () -> findSchemaFields(root.get(key)));
             }
         }

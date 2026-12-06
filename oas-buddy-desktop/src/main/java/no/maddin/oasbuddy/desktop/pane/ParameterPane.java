@@ -25,9 +25,9 @@ public final class ParameterPane {
             GridPane grid = FormFields.grid();
             int row = 0;
             grid.addRow(row++, new Label("Name"), ParameterForm.nameField(parameter));
-            ParameterSerialization serialization = new ParameterSerialization(parameter,
-                    ComponentCatalog.of(document), confirmation);
-            grid.addRow(row++, new Label("In"), ParameterForm.inBox(parameter, serialization::refresh));
+            ComponentCatalog catalog = ComponentCatalog.of(document);
+            ParameterSerialization serialization = new ParameterSerialization(parameter, catalog, confirmation);
+            grid.addRow(row++, new Label("In"), ParameterForm.inBox(parameter, catalog.version(), serialization::refresh));
             grid.addRow(row++, new Label(""), ParameterForm.requiredBox(parameter));
             grid.addRow(row++, new Label("Type"), ParameterForm.typeControl(parameter));
             FormFields.textAreaRow(grid, row, FormFields.DESCRIPTION, parameter::getDescription, parameter::setDescription);

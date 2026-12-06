@@ -74,9 +74,13 @@ final class ParameterSerialization {
             grid.addRow(row++, new Label("Style"), styleBox());
             grid.addRow(row++, new Label("Explode"), explodeBox());
         }
-        if (ParameterStyles.allowsReservedAndEmpty(parameter.getIn())) {
+        String in = parameter.getIn();
+        // allowReserved: the query's alone before OAS 3.2, every location from 3.2 on
+        if (ParameterStyles.allowsReserved(in, catalog.version()) || parameter.isAllowReserved()) {
             CheckBox reserved = flag(ALLOW_RESERVED_CLASS, parameter.isAllowReserved(), parameter::setAllowReserved);
             grid.addRow(row++, new Label("Allow reserved"), reserved);
+        }
+        if (ParameterStyles.allowsEmptyValue(in)) {
             CheckBox empty = flag(ALLOW_EMPTY_CLASS, parameter.isAllowEmptyValue(), parameter::setAllowEmptyValue);
             grid.addRow(row++, new Label("Allow empty value"), empty);
         }
@@ -127,7 +131,7 @@ final class ParameterSerialization {
         String defaultStyle = ParameterStyles.defaultFor(in);
         List<StyleChoice> choices = new ArrayList<>();
         choices.add(new StyleChoice(null, defaultStyle == null ? "Default" : "Default (" + defaultStyle + ")"));
-        ParameterStyles.validFor(in).forEach(style -> choices.add(new StyleChoice(style, style)));
+        ParameterStyles.validFor(in, catalog.version()).forEach(style -> choices.add(new StyleChoice(style, style)));
 
         String written = parameter.getStyle();
         StyleChoice current = choices.stream().filter(c -> java.util.Objects.equals(c.style(), written))

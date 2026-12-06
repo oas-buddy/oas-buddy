@@ -240,7 +240,7 @@ public final class Schema {
         if (!nullable) {
             node.remove(NULLABLE);
             removeNullType();
-        } else if (version != OasVersion.V3_1) {
+        } else if (!version.isAtLeast(OasVersion.V3_1)) {
             setFlag(NULLABLE, true);
         } else if (node.get(TYPE) instanceof ArrayNode types) {
             if (!contains(types, NULL)) {

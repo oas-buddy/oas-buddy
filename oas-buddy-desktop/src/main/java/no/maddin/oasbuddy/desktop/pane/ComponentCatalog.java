@@ -1,6 +1,7 @@
 package no.maddin.oasbuddy.desktop.pane;
 
 import no.maddin.oasbuddy.core.document.OasDocument;
+import no.maddin.oasbuddy.core.document.OasVersion;
 import no.maddin.oasbuddy.core.model.ApiResponse;
 import no.maddin.oasbuddy.core.model.Callback;
 import no.maddin.oasbuddy.core.model.Example;
@@ -21,6 +22,9 @@ import java.util.List;
 public interface ComponentCatalog {
 
     /** The declared response names, in document order. */
+    /** The version the document declares, or 3.0 when it declares none: what the forms offer. */
+    OasVersion version();
+
     List<String> responseNames();
 
     /** The declared response, or {@code null} if there is none by that name. */
@@ -62,6 +66,11 @@ public interface ComponentCatalog {
     /** Reads straight off the document, so the catalog is never stale. */
     static ComponentCatalog of(OasDocument document) {
         return new ComponentCatalog() {
+            @Override
+            public OasVersion version() {
+                return document.getVersion().orElse(OasVersion.V3_0);
+            }
+
             @Override
             public List<String> responseNames() {
                 return document.getComponents().getResponses().names();

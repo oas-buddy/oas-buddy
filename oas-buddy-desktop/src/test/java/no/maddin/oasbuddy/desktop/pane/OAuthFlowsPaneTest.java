@@ -2,6 +2,7 @@ package no.maddin.oasbuddy.desktop.pane;
 
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.OasDocument;
+import no.maddin.oasbuddy.core.document.OasVersion;
 import no.maddin.oasbuddy.core.model.OAuthFlowUrl;
 import no.maddin.oasbuddy.core.model.OAuthFlows;
 import no.maddin.oasbuddy.core.model.SecurityScheme;
@@ -57,7 +58,7 @@ class OAuthFlowsPaneTest extends ApplicationTest {
      * called from the FX thread waits for itself.
      */
     private void rebuild() {
-        holder.getChildren().setAll(OAuthFlowsPane.build(scheme, (question, details) -> {
+        holder.getChildren().setAll(OAuthFlowsPane.build(scheme, OasVersion.V3_0, (question, details) -> {
             confirmations.add(question);
             return confirm;
         }, this::rebuild));

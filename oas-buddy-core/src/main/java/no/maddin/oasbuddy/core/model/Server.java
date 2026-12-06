@@ -62,4 +62,13 @@ public final class Server {
     public void setDescription(String description) {
         JsonNodes.setText(node, "description", description);
     }
+
+    /** A name to refer to the server by (OAS 3.2); {@code null} removes it. */
+    public String getName() {
+        return JsonNodes.text(node, "name");
+    }
+
+    public void setName(String name) {
+        JsonNodes.setText(node, "name", name);
+    }
 }

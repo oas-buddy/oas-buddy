@@ -150,7 +150,8 @@ public final class PathItemPane {
 
         return List.of(grid,
                 FormFields.heading("Parameters"), parametersNote, parameters,
-                FormFields.heading("Servers"), ServersEditor.override(pathItem.getServers(), confirmation, "path"));
+                FormFields.heading("Servers"), ServersEditor.override(pathItem.getServers(), confirmation, "path",
+                        catalog.version()));
     }
 
     private static void fillOperations(PathItem pathItem, GridPane operations,

@@ -88,6 +88,17 @@ class SchemaNullabilityTest {
         assertEquals(List.of("type", "description"), fieldNames(node));
     }
 
+    /** 3.2 keeps 3.1's JSON Schema dialect, so nullability is spelled the same way. */
+    @Test
+    void in32NullableAddsNullToTheTypeAsIn31() {
+        ObjectNode node = schema("{type: string}");
+
+        new Schema(node).setNullable(true, OasVersion.V3_2);
+
+        assertEquals(schema("{type: [string, 'null']}"), node);
+        assertFalse(node.has("nullable"));
+    }
+
     @Test
     void in31NullableAddsNullToAnExistingTypeArray() {
         ObjectNode node = schema("{type: [string, integer]}");

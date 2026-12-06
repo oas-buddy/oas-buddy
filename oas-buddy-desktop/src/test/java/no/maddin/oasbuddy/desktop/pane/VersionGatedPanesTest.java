@@ -198,8 +198,7 @@ class VersionGatedPanesTest extends ApplicationTest {
     }
 
     private void showInfo(OasDocument document) {
-        Node pane = InfoPane.build(document.getInfo(), document.getExternalDocs(),
-                document.getVersion().orElseThrow());
+        Node pane = InfoPane.build(document);
         interact(() -> holder.getChildren().setAll(pane));
     }
 

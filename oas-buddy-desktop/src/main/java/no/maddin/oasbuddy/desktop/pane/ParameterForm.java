@@ -1,6 +1,7 @@
 package no.maddin.oasbuddy.desktop.pane;
 
 import static no.maddin.oasbuddy.desktop.pane.FormFields.nullToEmpty;
+import no.maddin.oasbuddy.core.document.OasVersion;
 import no.maddin.oasbuddy.core.model.Parameter;
 import no.maddin.oasbuddy.core.model.Schema;
 import javafx.scene.control.CheckBox;
@@ -27,13 +28,16 @@ final class ParameterForm {
         return field;
     }
 
-    /** @param onChanged run after the new location is written, e.g. to rebuild what depends on it */
-    static ComboBox<String> inBox(Parameter parameter, Runnable onChanged) {
+    /**
+     * @param version   decides what the new location drops ({@link Parameter#changeIn})
+     * @param onChanged run after the new location is written, e.g. to rebuild what depends on it
+     */
+    static ComboBox<String> inBox(Parameter parameter, OasVersion version, Runnable onChanged) {
         ComboBox<String> box = new ComboBox<>();
         box.getItems().addAll(LOCATIONS);
         box.setValue(parameter.getIn());
         box.valueProperty().addListener((obs, oldVal, newVal) -> {
-            parameter.setIn(newVal);
+            parameter.changeIn(newVal, version);
             onChanged.run();
         });
         return box;

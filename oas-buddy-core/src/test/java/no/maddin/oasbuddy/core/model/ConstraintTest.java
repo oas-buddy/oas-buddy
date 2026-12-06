@@ -70,17 +70,17 @@ class ConstraintTest {
         assertThrows(IllegalArgumentException.class, () -> constraint.parse(text, OasVersion.V3_0));
     }
 
-    /** Draft 4 in 2.0 and 3.0, JSON Schema 2020-12 in 3.1. */
+    /** Draft 4 in 3.0, JSON Schema 2020-12 in 3.1. */
     @ParameterizedTest
     @EnumSource(value = Constraint.class, names = {"EXCLUSIVE_MINIMUM", "EXCLUSIVE_MAXIMUM"})
     void theExclusiveBoundsAreBooleansUntil31AndNumbersFrom31(Constraint constraint) {
         assertAll(
-                () -> assertEquals(Constraint.Kind.BOOLEAN, constraint.kind(OasVersion.V2_0)),
                 () -> assertEquals(Constraint.Kind.BOOLEAN, constraint.kind(OasVersion.V3_0)),
                 () -> assertEquals(Constraint.Kind.NUMBER, constraint.kind(OasVersion.V3_1)),
                 () -> assertTrue(constraint.accepts(BooleanNode.TRUE, OasVersion.V3_0)),
                 () -> assertFalse(constraint.accepts(IntNode.valueOf(5), OasVersion.V3_0)),
                 () -> assertTrue(constraint.accepts(IntNode.valueOf(5), OasVersion.V3_1)),
+                () -> assertEquals(Constraint.Kind.NUMBER, constraint.kind(OasVersion.V3_2), "3.2 keeps 3.1's dialect"),
                 () -> assertFalse(constraint.accepts(BooleanNode.TRUE, OasVersion.V3_1)),
                 () -> assertEquals(IntNode.valueOf(5), constraint.parse("5", OasVersion.V3_1)),
                 () -> assertThrows(IllegalArgumentException.class, () -> constraint.parse("true", OasVersion.V3_1)));
@@ -91,13 +91,13 @@ class ConstraintTest {
             names = {"EXCLUSIVE_MINIMUM", "EXCLUSIVE_MAXIMUM"})
     void everyOtherConstraintIsTheSameKindInEveryVersion(Constraint constraint) {
         assertAll(
-                () -> assertEquals(constraint.kind(OasVersion.V3_0), constraint.kind(OasVersion.V2_0)),
-                () -> assertEquals(constraint.kind(OasVersion.V3_0), constraint.kind(OasVersion.V3_1)));
+                () -> assertEquals(constraint.kind(OasVersion.V3_0), constraint.kind(OasVersion.V3_1)),
+                () -> assertEquals(constraint.kind(OasVersion.V3_0), constraint.kind(OasVersion.V3_2)));
     }
 
     /** Only numeric exclusive bounds can be compared with each other or with the plain bounds. */
     @Test
-    void theExclusiveBoundsFormRangesOnlyIn31() {
+    void theExclusiveBoundsFormRangesFrom31On() {
         List<Constraint> exclusive = List.of(Constraint.EXCLUSIVE_MINIMUM, Constraint.EXCLUSIVE_MAXIMUM);
         assertAll(
                 () -> assertFalse(Constraint.ranges(OasVersion.V3_0).contains(exclusive)),
@@ -105,7 +105,8 @@ class ConstraintTest {
                 () -> assertTrue(Constraint.ranges(OasVersion.V3_1)
                         .contains(List.of(Constraint.MINIMUM, Constraint.EXCLUSIVE_MAXIMUM))),
                 () -> assertTrue(Constraint.ranges(OasVersion.V3_1)
-                        .containsAll(Constraint.ranges(OasVersion.V3_0))));
+                        .containsAll(Constraint.ranges(OasVersion.V3_0))),
+                () -> assertEquals(Constraint.ranges(OasVersion.V3_1), Constraint.ranges(OasVersion.V3_2)));
     }
 
     @Test

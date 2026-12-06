@@ -18,8 +18,7 @@ import java.util.stream.Stream;
  * and {@code validation.ConstraintCheck} checks values against the same kinds.
  *
  * <p>The kind can depend on the version. {@code exclusiveMinimum}/{@code exclusiveMaximum} are
- * booleans modifying {@code minimum}/{@code maximum} in Swagger 2.0 and OAS 3.0, which follow JSON
- * Schema draft 4; in OAS 3.1 (JSON Schema 2020-12) they are numbers, bounds of their own.
+ * booleans modifying {@code minimum}/{@code maximum} in OAS 3.0, which follows JSON Schema draft 4; in OAS 3.1 (JSON Schema 2020-12) they are numbers, bounds of their own.
  */
 public enum Constraint {
     MINIMUM("minimum", "Minimum", Kind.NUMBER, Group.NUMERIC),
@@ -98,7 +97,7 @@ public enum Constraint {
      * a pair whose values are both numbers can be compared.
      */
     public static List<List<Constraint>> ranges(OasVersion version) {
-        if (version != OasVersion.V3_1) {
+        if (!version.isAtLeast(OasVersion.V3_1)) {
             return RANGES;
         }
         return Stream.concat(RANGES.stream(), NUMERIC_EXCLUSIVE_RANGES.stream()).toList();
@@ -123,7 +122,7 @@ public enum Constraint {
 
     /** What this constraint's value is in a document of the given version. */
     public Kind kind(OasVersion version) {
-        return version == OasVersion.V3_1 ? oas31Kind : kind;
+        return version.isAtLeast(OasVersion.V3_1) ? oas31Kind : kind;
     }
 
     /** Whether a value in a document of the given version is of this constraint's kind. */

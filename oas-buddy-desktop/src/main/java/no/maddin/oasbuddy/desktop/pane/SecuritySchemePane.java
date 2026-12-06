@@ -1,6 +1,7 @@
 package no.maddin.oasbuddy.desktop.pane;
 
 import no.maddin.oasbuddy.core.document.OasDocument;
+import no.maddin.oasbuddy.core.document.OasVersion;
 import no.maddin.oasbuddy.core.model.SecurityScheme;
 import atlantafx.base.theme.Styles;
 import javafx.scene.Node;
@@ -49,6 +50,8 @@ public final class SecuritySchemePane {
             return FormFields.root(header, explanation);
         }
 
+        OasVersion version = document.getVersion().orElse(OasVersion.V3_0);
+
         // Holds whichever editor the current type calls for; swapped wholesale on a type change,
         // because oauth2 needs a whole section where the flat types need a few grid rows.
         VBox typed = new VBox();
@@ -64,13 +67,17 @@ public final class SecuritySchemePane {
                 return false;
             }
             scheme.setType(newType);
-            fillTyped(scheme, typed, confirmation);
+            fillTyped(scheme, version, typed, confirmation);
             return true;
         });
         common.addRow(0, new Label("Type"), typeBox);
         FormFields.textAreaRow(common, 1, FormFields.DESCRIPTION, scheme::getDescription, scheme::setDescription);
+        if (FormFields.offers(version, OasVersion.V3_2, scheme.isDeprecated())) {
+            FormFields.checkBoxRow(common, 2, "Deprecated", scheme::isDeprecated, scheme::setDeprecated)
+                    .setId("security-scheme-deprecated");
+        }
 
-        fillTyped(scheme, typed, confirmation);
+        fillTyped(scheme, version, typed, confirmation);
 
         return FormFields.root(header, common, typed);
     }
@@ -91,12 +98,20 @@ public final class SecuritySchemePane {
     }
 
     /** Rebuilt whenever the type changes, so only the chosen type's editor is on screen. */
-    private static void fillTyped(SecurityScheme scheme, VBox typed, RemovalConfirmation confirmation) {
+    private static void fillTyped(SecurityScheme scheme, OasVersion version, VBox typed,
+                                  RemovalConfirmation confirmation) {
         typed.getChildren().clear();
 
         if ("oauth2".equals(scheme.getType())) {
-            typed.getChildren().add(OAuthFlowsPane.build(scheme, confirmation,
-                    () -> fillTyped(scheme, typed, confirmation)));
+            if (FormFields.offers(version, OasVersion.V3_2, scheme.getOauth2MetadataUrl() != null)) {
+                GridPane metadata = FormFields.grid();
+                FormFields.textRow(metadata, 0, "Metadata URL", scheme::getOauth2MetadataUrl,
+                                scheme::setOauth2MetadataUrl)
+                        .setId("security-scheme-oauth2-metadata-url");
+                typed.getChildren().add(metadata);
+            }
+            typed.getChildren().add(OAuthFlowsPane.build(scheme, version, confirmation,
+                    () -> fillTyped(scheme, version, typed, confirmation)));
             return;
         }
 

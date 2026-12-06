@@ -11,6 +11,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import no.maddin.oasbuddy.core.document.OasVersion;
 import no.maddin.oasbuddy.core.model.Server;
 import no.maddin.oasbuddy.core.model.ServerVariable;
 import no.maddin.oasbuddy.core.model.ServerVariables;
@@ -29,6 +30,7 @@ import java.util.List;
 final class ServersEditor {
 
     static final String URL_CLASS = "server-url";
+    static final String NAME_CLASS = "server-name";
     static final String UNDEFINED_NOTE_CLASS = "server-undefined-variables";
     static final String VARIABLE_NAME_CLASS = "server-variable-name";
     static final String VARIABLE_DEFAULT_CLASS = "server-variable-default";
@@ -40,34 +42,35 @@ final class ServersEditor {
     /**
      * @param undeclareWhenEmpty at document level absent and empty mean the same, so removing the
      *                           last server also removes the key; an override keeps its empty array
+     * @param version            the document's version: a server {@code name} is offered from 3.2
      */
-    static VBox build(Servers servers, boolean undeclareWhenEmpty) {
+    static VBox build(Servers servers, boolean undeclareWhenEmpty, OasVersion version) {
         VBox rows = new VBox(14);
-        refresh(servers, rows, undeclareWhenEmpty);
+        refresh(servers, rows, undeclareWhenEmpty, version);
 
         Button addButton = new Button("Add server");
         addButton.getStyleClass().add(Styles.ACCENT);
         addButton.setOnAction(e -> {
             servers.add("https://");
-            refresh(servers, rows, undeclareWhenEmpty);
+            refresh(servers, rows, undeclareWhenEmpty, version);
         });
         return new VBox(8, rows, addButton);
     }
 
-    private static void refresh(Servers servers, VBox rows, boolean undeclareWhenEmpty) {
+    private static void refresh(Servers servers, VBox rows, boolean undeclareWhenEmpty, OasVersion version) {
         rows.getChildren().clear();
         for (Server server : servers.all()) {
-            rows.getChildren().add(serverBlock(server, () -> {
+            rows.getChildren().add(serverBlock(server, version, () -> {
                 servers.remove(server);
                 if (undeclareWhenEmpty && servers.all().isEmpty()) {
                     servers.undeclare();
                 }
-                refresh(servers, rows, undeclareWhenEmpty);
+                refresh(servers, rows, undeclareWhenEmpty, version);
             }));
         }
     }
 
-    private static Node serverBlock(Server server, Runnable onRemove) {
+    private static Node serverBlock(Server server, OasVersion version, Runnable onRemove) {
         TextField urlField = new TextField(nullToEmpty(server.getUrl()));
         urlField.getStyleClass().add(URL_CLASS);
         urlField.setPromptText("URL");
@@ -84,6 +87,10 @@ final class ServersEditor {
 
         HBox row = new HBox(8, new Label("URL"), urlField, new Label(FormFields.DESCRIPTION), descriptionField, removeButton);
         row.setAlignment(Pos.CENTER_LEFT);
+        if (FormFields.offers(version, OasVersion.V3_2, server.getName() != null)) {
+            TextField nameField = FormFields.boundTextField(server.getName(), "name", NAME_CLASS, server::setName);
+            row.getChildren().addAll(0, List.of(new Label("Name"), nameField));
+        }
 
         VBox variablesBox = new VBox(6);
         Label undefined = new Label();
@@ -206,7 +213,7 @@ final class ServersEditor {
      * are servers to lose — an empty override goes silently, like an empty oauth2 flow. Declining
      * puts the box back as it was.
      */
-    static VBox override(Servers servers, RemovalConfirmation confirmation, String subject) {
+    static VBox override(Servers servers, RemovalConfirmation confirmation, String subject, OasVersion version) {
         CheckBox overrideBox = new CheckBox("Override the document's servers for this " + subject);
         overrideBox.getStyleClass().add("servers-override");
         overrideBox.setSelected(servers.isDeclared());
@@ -215,7 +222,7 @@ final class ServersEditor {
         Runnable showEditor = () -> {
             editorSlot.getChildren().clear();
             if (servers.isDeclared()) {
-                editorSlot.getChildren().add(build(servers, false));
+                editorSlot.getChildren().add(build(servers, false, version));
             }
         };
         showEditor.run();

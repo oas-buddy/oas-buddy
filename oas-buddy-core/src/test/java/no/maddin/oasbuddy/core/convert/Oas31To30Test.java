@@ -25,7 +25,7 @@ class Oas31To30Test {
 
     @Test
     void theStandardConverterOffers30ForA31Document() {
-        assertEquals(java.util.Set.of(OasVersion.V3_0), converter.targets(OasVersion.V3_1));
+        assertTrue(converter.targets(OasVersion.V3_1).contains(OasVersion.V3_0));
     }
 
     /** Every rule at once, compared key order included against the hand-written expected 3.0 file. */

@@ -102,7 +102,7 @@ final class ParametersEditor {
                 ParameterSerialization shown = serialization;
                 row.getChildren().addAll(
                         new Label("Name"), ParameterForm.nameField(parameter),
-                        new Label("In"), ParameterForm.inBox(parameter, shown::refresh),
+                        new Label("In"), ParameterForm.inBox(parameter, catalog.version(), shown::refresh),
                         ParameterForm.requiredBox(parameter),
                         new Label("Type"), ParameterForm.typeControl(parameter));
             }

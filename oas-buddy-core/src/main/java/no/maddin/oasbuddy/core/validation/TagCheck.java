@@ -13,19 +13,17 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Checks the one tag problem swagger-parser leaves alone: an operation naming a tag the root
- * {@code tags} array never declares.
+ * Checks the tag problems a JSON Schema cannot express.
  *
- * <p>A duplicate name in the root list is <strong>not</strong> re-checked here — swagger-parser
- * already reports {@code attribute tags.<name> is repeated} for both YAML and JSON (verified), so
- * doing it again would just show the same problem twice under two different messages. That is the
- * mirror image of why {@code ConstraintCheck} exists at all: that one fills a gap swagger-parser
- * leaves, this one must not paper over ground it already covers.
+ * <p>A duplicate name in the root list is an error: the spec requires each name to be unique. The
+ * 3.0 schema's {@code uniqueItems} only catches entries that are identical as a whole, and the 3.1 and
+ * 3.2 schemas do not check it at all, so it is reported here, by name, for every version, and
+ * {@code SchemaErrors} drops the schema's own report.
  *
  * <p>An operation naming an undefined tag is not rewritten on load — see {@code core.model.Tags} —
  * so this is where it gets reported instead, at {@link ValidationSeverity#WARNING}: OAS does not
  * actually require a tag an operation uses to be declared at the root, unlike a duplicate root name,
- * which is a real spec violation and stays an error (reported by swagger-parser itself, not here).
+ * which is a real spec violation and stays an error.
  */
 final class TagCheck {
 
@@ -35,7 +33,7 @@ final class TagCheck {
     /** Root {@code tags} and operation {@code tags} have the same shape in every version. */
     static List<ValidationMessage> check(JsonNode root, OasVersion version) {
         List<ValidationMessage> messages = new ArrayList<>();
-        Set<String> defined = definedNames(root);
+        Set<String> defined = definedNames(root, messages);
         if (root.path("paths") instanceof ObjectNode paths) {
             for (Map.Entry<String, JsonNode> pathEntry : paths.properties()) {
                 checkPathItem(pathEntry.getKey(), pathEntry.getValue(), defined, messages);
@@ -44,13 +42,16 @@ final class TagCheck {
         return messages;
     }
 
-    private static Set<String> definedNames(JsonNode root) {
+    /** The names the root list declares; a name declared twice is reported once, as an error. */
+    private static Set<String> definedNames(JsonNode root, List<ValidationMessage> messages) {
         Set<String> defined = new HashSet<>();
+        Set<String> reported = new HashSet<>();
         if (root.path("tags") instanceof ArrayNode tags) {
             for (JsonNode tag : tags) {
                 String name = tag.path("name").asText(null);
-                if (name != null) {
-                    defined.add(name);
+                if (name != null && !defined.add(name) && reported.add(name)) {
+                    messages.add(new ValidationMessage(ValidationSeverity.ERROR,
+                            "Tag \"" + name + "\" is declared more than once (at tags)"));
                 }
             }
         }

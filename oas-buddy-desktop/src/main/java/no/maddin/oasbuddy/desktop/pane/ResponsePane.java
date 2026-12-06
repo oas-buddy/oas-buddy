@@ -25,11 +25,15 @@ public final class ResponsePane {
                              RemovalConfirmation confirmation, Consumer<String> onRemoveResponse) {
         return ComponentItemPane.build(ComponentKinds.RESPONSES, document, responseName, onRemoveResponse, response -> {
             GridPane grid = FormFields.grid();
+            ComponentCatalog catalog = ComponentCatalog.of(document);
+            int row = 0;
+            if (ResponseForm.showsSummary(response, catalog.version())) {
+                grid.addRow(row++, new Label("Summary"), ResponseForm.summaryField(response));
+            }
             TextField description = ResponseForm.descriptionField(response);
             description.setId("response-description");
-            grid.addRow(0, new Label(FormFields.DESCRIPTION), description);
+            grid.addRow(row, new Label(FormFields.DESCRIPTION), description);
 
-            ComponentCatalog catalog = ComponentCatalog.of(document);
             return List.of(grid,
                     FormFields.heading("Content"),
                     ContentEditor.build(response.getContent(), schemaNames, catalog, confirmation),

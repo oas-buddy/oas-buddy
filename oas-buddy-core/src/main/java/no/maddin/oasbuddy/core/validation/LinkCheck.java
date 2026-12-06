@@ -19,8 +19,10 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Reports a link that cannot work: one whose {@code operationId} names no operation in the document,
- * or one that sets both {@code operationId} and {@code operationRef}. swagger-parser checks neither.
+ * Reports a link whose {@code operationId} names no operation in the document — something a JSON
+ * Schema cannot check. A link setting both {@code operationId} and {@code operationRef} is the
+ * schema's to report (as "must not be used together" / "exactly one of the fields"), so it is not
+ * reported again here.
  *
  * <p>Links are found by where OAS puts them — a response's {@code links}, {@code components.responses}
  * and {@code components.links}, reaching into callbacks' path items too — and not by a field called
@@ -33,12 +35,8 @@ final class LinkCheck {
     private LinkCheck() {
     }
 
-    /** Swagger 2.0 has neither links nor callbacks, so there is nothing to check. */
     static List<ValidationMessage> check(JsonNode root, OasVersion version) {
         List<ValidationMessage> messages = new ArrayList<>();
-        if (version == OasVersion.V2_0) {
-            return messages;
-        }
         Set<String> ids = new HashSet<>();
         JsonNode paths = root.path(OasDocument.PATHS);
         collectIds(paths, ids);
@@ -140,9 +138,6 @@ final class LinkCheck {
 
         private void check(ObjectNode link, String where) {
             String id = link.path(Operation.OPERATION_ID).asText(null);
-            if (id != null && link.has("operationRef")) {
-                error("Link sets both operationId and operationRef (at " + where + ")");
-            }
             if (id != null && !ids.contains(id)) {
                 error("Link targets operationId \"" + id + "\", which no operation declares (at " + where + ")");
             }

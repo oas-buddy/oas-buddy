@@ -3,6 +3,7 @@ package no.maddin.oasbuddy.core.model;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.JsonNodes;
+import no.maddin.oasbuddy.core.document.OasVersion;
 
 import java.util.List;
 
@@ -59,14 +60,31 @@ public final class Parameter {
      * parameter is no longer a query one — leaving them would be state the form no longer shows
      * yet the file still carries. A location this class does not know touches nothing.
      */
+    /** Sets {@code in} and nothing else; see {@link #changeIn} for the editor's location picker. */
     public void setIn(String in) {
         JsonNodes.setText(node, "in", in);
-        List<String> valid = ParameterStyles.validFor(in);
-        if (!valid.isEmpty() && getStyle() != null && !valid.contains(getStyle())) {
+    }
+
+    /**
+     * Moves the parameter to another location and removes what is not valid there in a document of
+     * the given version: a style the location does not allow, {@code allowReserved} where the version
+     * does not allow it, {@code allowEmptyValue} outside the query. Leaving them would be state the
+     * form no longer shows but the file still carries. An {@code in} this class does not know touches
+     * nothing but itself.
+     */
+    public void changeIn(String in, OasVersion version) {
+        setIn(in);
+        List<String> valid = ParameterStyles.validFor(in, version);
+        if (valid.isEmpty()) {
+            return;
+        }
+        if (getStyle() != null && !valid.contains(getStyle())) {
             node.remove(STYLE);
         }
-        if (!valid.isEmpty() && !ParameterStyles.allowsReservedAndEmpty(in)) {
+        if (!ParameterStyles.allowsReserved(in, version)) {
             node.remove(ALLOW_RESERVED);
+        }
+        if (!ParameterStyles.allowsEmptyValue(in)) {
             node.remove(ALLOW_EMPTY_VALUE);
         }
     }

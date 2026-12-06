@@ -1,0 +1,150 @@
+openapi: 3.2.0
+$self: https://example.com/apis/pets
+info:
+  title: Everything 3.2
+  version: 1.0.0
+servers:
+  - url: https://api.example.com
+    name: production
+    description: The live service
+tags:
+  - name: pets
+    summary: Pets
+    description: Everything about pets
+  - name: cats
+    parent: pets
+    kind: nav
+paths:
+  /pets:
+    parameters:
+      - name: filter
+        in: querystring
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+      - name: X-Trace
+        in: header
+        allowReserved: true
+        schema:
+          type: string
+    get:
+      operationId: listPets
+      parameters:
+        - name: session
+          in: cookie
+          style: cookie
+          schema:
+            type: string
+        - name: limit
+          in: query
+          allowReserved: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          summary: The pets
+          description: A list of pets
+          headers:
+            X-Next:
+              allowReserved: true
+              schema:
+                type: string
+          content:
+            application/jsonl:
+              description: One pet per line
+              itemSchema:
+                $ref: '#/components/schemas/Pet'
+            multipart/mixed:
+              itemEncoding:
+                contentType: application/json
+              prefixEncoding:
+                - contentType: text/plain
+            application/json:
+              $ref: '#/components/mediaTypes/PetList'
+    query:
+      operationId: searchPets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Matching pets
+    additionalOperations:
+      COPY:
+        operationId: copyPets
+        responses:
+          '204':
+            description: Copied
+  /search:
+    get:
+      operationId: search
+      parameters:
+        - $ref: '#/components/parameters/Search'
+      responses:
+        '200':
+          description: Results
+          content:
+            multipart/form-data:
+              encoding:
+                file:
+                  contentType: multipart/mixed
+                  encoding:
+                    part:
+                      contentType: image/png
+components:
+  schemas:
+    Pet:
+      type: object
+      discriminator:
+        propertyName: kind
+        defaultMapping: '#/components/schemas/Pet'
+      properties:
+        kind:
+          type: string
+        name:
+          type: string
+          xml:
+            nodeType: attribute
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+    Search:
+      name: q
+      in: querystring
+      content:
+        application/x-www-form-urlencoded:
+          schema:
+            type: object
+  examples:
+    Rex:
+      summary: A dog
+      dataValue:
+        name: Rex
+      serializedValue: '{"name":"Rex"}'
+  mediaTypes:
+    PetList:
+      schema:
+        type: array
+        items:
+          $ref: '#/components/schemas/Pet'
+  securitySchemes:
+    OAuth:
+      type: oauth2
+      deprecated: true
+      oauth2MetadataUrl: https://auth.example.com/.well-known/oauth-authorization-server
+      flows:
+        deviceAuthorization:
+          deviceAuthorizationUrl: https://auth.example.com/device
+          tokenUrl: https://auth.example.com/token
+          scopes:
+            read: Read pets
+        clientCredentials:
+          tokenUrl: https://auth.example.com/token
+          scopes:
+            read: Read pets

@@ -65,13 +65,13 @@ final class SchemaDetails {
         }
         valueRow(grid, row++, "Default", DEFAULT, schema, schema::getDefault, schema::setDefault);
         valueRow(grid, row++, "Example", EXAMPLE, schema, schema::getExample, schema::setExample);
-        boolean v31 = version == OasVersion.V3_1;
-        if (v31 || !schema.getExamples().isEmpty()) {
+        boolean since31 = version.isAtLeast(OasVersion.V3_1);
+        if (since31 || !schema.getExamples().isEmpty()) {
             grid.addRow(row++, new Label("Examples"),
                     valueList(EXAMPLES, schema, schema::getExamples, schema::setExamples));
         }
         grid.addRow(row++, new Label("Enum"), valueList(ENUM, schema, schema::getEnum, schema::setEnum));
-        if (v31 || schema.getConst() != null) {
+        if (since31 || schema.getConst() != null) {
             valueRow(grid, row++, "Const", CONST, schema, schema::getConst, schema::setConst);
         }
         grid.addRow(row, new Label("Flags"), flags(schema, version));

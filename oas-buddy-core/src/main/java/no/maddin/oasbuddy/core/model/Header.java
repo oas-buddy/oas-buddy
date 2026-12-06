@@ -67,4 +67,13 @@ public final class Header {
     public boolean isEmpty() {
         return node.isEmpty();
     }
+
+    /** Whether reserved characters are sent unescaped (OAS 3.2 for headers); only {@code true} is written. */
+    public boolean isAllowReserved() {
+        return parameter.isAllowReserved();
+    }
+
+    public void setAllowReserved(boolean allowReserved) {
+        parameter.setAllowReserved(allowReserved);
+    }
 }

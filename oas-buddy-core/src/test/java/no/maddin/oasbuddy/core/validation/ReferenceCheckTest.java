@@ -8,15 +8,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Local references that point at nothing, which swagger-parser does not report with resolving
- * switched off. Asserts on every message the validator produces, not just this check's, so a
- * duplicate from swagger-parser would show up here too.
+ * Local references that point at nothing, which a JSON Schema cannot check. Asserts on every message
+ * the validator produces, not just this check's, so a duplicate from the schema validation would show
+ * up here too.
  */
 class ReferenceCheckTest {
 
     private final OasValidator validator = new OasValidator();
 
-    /** swagger-parser reports this one itself ("… is missing"); saying it twice would be noise. */
+    /** Reported here since swagger-parser, which used to report it, is gone — and only once. */
     @Test
     void aDanglingSchemaReferenceIsReportedOnlyOnce() {
         List<String> messages = messages("""

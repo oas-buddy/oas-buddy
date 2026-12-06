@@ -39,14 +39,6 @@ class OasConverterTest {
                   type: object
             """;
 
-    private static final String DOC_2_0 = """
-            swagger: '2.0'
-            info:
-              title: Pets
-              version: 1.0.0
-            paths: {}
-            """;
-
     /** 3.0 → 3.1: renames {@code summary} to {@code title} in place and reports one conflict. */
     private static final ConversionStep RENAMING_3_0_TO_3_1 = new FakeStep(OasVersion.V3_0, OasVersion.V3_1) {
         @Override
@@ -68,18 +60,16 @@ class OasConverterTest {
         }
     };
 
-    /** 2.0 → 3.0: swaps the version key in place and reports one conflict. */
-    private static final ConversionStep IMPORTING_2_0_TO_3_0 = new FakeStep(OasVersion.V2_0, OasVersion.V3_0) {
+    private static final ConversionStep PLAIN_3_1_TO_3_2 = new FakeStep(OasVersion.V3_1, OasVersion.V3_2) {
         @Override
         public List<Conflict> apply(ObjectNode root) {
-            JsonNodes.renameField(root, "swagger", "openapi");
-            root.put("openapi", "3.0.3");
-            return List.of(Conflict.at(List.of(), "imported", "nothing lost"));
+            root.put("openapi", "3.2.0");
+            return List.of(Conflict.at(List.of(), "bumped", "nothing lost"));
         }
     };
 
     private final OasConverter converter =
-            new OasConverter(List.of(RENAMING_3_0_TO_3_1, PLAIN_3_1_TO_3_0, IMPORTING_2_0_TO_3_0));
+            new OasConverter(List.of(RENAMING_3_0_TO_3_1, PLAIN_3_1_TO_3_0));
 
     @Test
     void theOriginalDocumentIsNeverTouched() {
@@ -114,28 +104,23 @@ class OasConverterTest {
     void stepsAreChainedToReachAVersionNoSingleStepGoesTo() {
         List<OasVersion> ran = new ArrayList<>();
         OasConverter recording = new OasConverter(List.of(
-                recording(RENAMING_3_0_TO_3_1, ran), recording(IMPORTING_2_0_TO_3_0, ran)));
+                recording(PLAIN_3_1_TO_3_2, ran), recording(RENAMING_3_0_TO_3_1, ran)));
 
-        ConversionResult result = recording.convert(read(DOC_2_0), OasVersion.V3_1);
+        ConversionResult result = recording.convert(read(DOC_3_0), OasVersion.V3_2);
 
-        assertEquals(List.of(OasVersion.V2_0, OasVersion.V3_0), ran);
-        assertEquals(OasVersion.V3_1, result.converted().getVersion().orElseThrow());
+        assertEquals(List.of(OasVersion.V3_0, OasVersion.V3_1), ran);
+        assertEquals(OasVersion.V3_2, result.converted().getVersion().orElseThrow());
+        assertEquals(List.of(
+                new Conflict("GET /pets → summary", "renamed", "kept as title"),
+                new Conflict("document root", "bumped", "nothing lost")), result.conflicts(),
+                "every step's conflicts, in the order the steps ran");
     }
 
     @Test
-    void conflictsOfEveryStepAreCollectedInTheOrderTheStepsRan() {
-        OasDocument withOperation = read(DOC_2_0.replace("paths: {}", """
-                paths:
-                  /pets:
-                    get:
-                      summary: List pets
-                """));
+    void aStepsConflictsAreReportedWithTheirLocation() {
+        ConversionResult result = converter.convert(read(DOC_3_0), OasVersion.V3_1);
 
-        ConversionResult result = converter.convert(withOperation, OasVersion.V3_1);
-
-        assertEquals(List.of(
-                new Conflict("document root", "imported", "nothing lost"),
-                new Conflict("GET /pets → summary", "renamed", "kept as title")), result.conflicts());
+        assertEquals(List.of(new Conflict("GET /pets → summary", "renamed", "kept as title")), result.conflicts());
         assertFalse(result.isLossless());
     }
 
@@ -160,24 +145,17 @@ class OasConverterTest {
     }
 
     @Test
-    void thereIsNoConversionToSwagger2() {
-        assertThrows(IllegalArgumentException.class, () -> converter.convert(read(DOC_3_0), OasVersion.V2_0));
-        assertThrows(IllegalArgumentException.class,
-                () -> new OasConverter(List.of(new FakeStep(OasVersion.V3_0, OasVersion.V2_0))));
-    }
-
-    @Test
     void aDocumentWithoutAKnownVersionIsRefused() {
-        OasDocument unknown = read("openapi: 3.2.0\ninfo: {}\npaths: {}\n");
+        OasDocument unknown = read("openapi: 3.3.0\ninfo: {}\npaths: {}\n");
 
         assertThrows(IllegalArgumentException.class, () -> converter.convert(unknown, OasVersion.V3_1));
     }
 
     @Test
     void aMissingStepMeansNoRoute() {
-        OasConverter onlyImport = new OasConverter(List.of(IMPORTING_2_0_TO_3_0));
+        OasConverter onlyBack = new OasConverter(List.of(PLAIN_3_1_TO_3_0));
 
-        assertThrows(IllegalArgumentException.class, () -> onlyImport.convert(read(DOC_3_0), OasVersion.V3_1));
+        assertThrows(IllegalArgumentException.class, () -> onlyBack.convert(read(DOC_3_0), OasVersion.V3_1));
     }
 
     @Test
@@ -206,7 +184,6 @@ class OasConverterTest {
 
     @Test
     void targetsListsEveryReachableVersion() {
-        assertEquals(Set.of(OasVersion.V3_0, OasVersion.V3_1), converter.targets(OasVersion.V2_0));
         assertEquals(Set.of(OasVersion.V3_1), converter.targets(OasVersion.V3_0));
         assertEquals(Set.of(OasVersion.V3_0), converter.targets(OasVersion.V3_1));
         assertEquals(Set.of(), new OasConverter(List.of()).targets(OasVersion.V3_0));

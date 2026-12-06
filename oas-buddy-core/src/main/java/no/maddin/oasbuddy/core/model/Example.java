@@ -12,6 +12,7 @@ public final class Example {
 
     private static final String REF = "$ref";
     private static final String VALUE = "value";
+    private static final String DATA_VALUE = "dataValue";
 
     private final ObjectNode node;
 
@@ -76,5 +77,27 @@ public final class Example {
 
     public void setExternalValue(String externalValue) {
         JsonNodes.setText(node, "externalValue", externalValue);
+    }
+
+    /** The value as data, before serialization (OAS 3.2). {@code null} removes the key. */
+    public JsonNode getDataValue() {
+        return node.get(DATA_VALUE);
+    }
+
+    public void setDataValue(JsonNode value) {
+        if (value == null) {
+            node.remove(DATA_VALUE);
+        } else {
+            node.set(DATA_VALUE, value);
+        }
+    }
+
+    /** The value exactly as it goes over the wire (OAS 3.2); {@code null} removes it. */
+    public String getSerializedValue() {
+        return JsonNodes.text(node, "serializedValue");
+    }
+
+    public void setSerializedValue(String serializedValue) {
+        JsonNodes.setText(node, "serializedValue", serializedValue);
     }
 }

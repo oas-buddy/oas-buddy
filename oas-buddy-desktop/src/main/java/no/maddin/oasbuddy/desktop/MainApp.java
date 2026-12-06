@@ -34,7 +34,6 @@ import no.maddin.oasbuddy.desktop.pane.ComponentCatalog;
 import no.maddin.oasbuddy.desktop.pane.ConversionDialog;
 import no.maddin.oasbuddy.desktop.pane.ExamplePane;
 import no.maddin.oasbuddy.desktop.pane.HeaderPane;
-import no.maddin.oasbuddy.desktop.pane.ImportOnlyPane;
 import no.maddin.oasbuddy.desktop.pane.LinkPane;
 import no.maddin.oasbuddy.desktop.pane.ParameterPane;
 import no.maddin.oasbuddy.desktop.pane.ResponsePane;
@@ -91,6 +90,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -151,14 +151,14 @@ public class MainApp extends Application {
      * finds the user's running browser over the session bus — even from under Xvfb.
      */
     private Consumer<String> linkOpener = url -> getHostServices().showDocument(url);
+    /** Shows an error (header, message); a modal dialog unless a test replaces it. */
+    private BiConsumer<String, String> errorDisplay = MainApp::errorDialog;
 
     private Stage stage;
     private OasDocument document;
     private Path currentFile;
 
     private TreeView<OutlineNode> outlineView;
-    private MenuItem saveItem;
-    private MenuItem saveAsItem;
     private Menu convertMenu;
     /**
      * Where Save As proposes to put a converted document: next to the file it came from, under a
@@ -171,6 +171,9 @@ public class MainApp extends Application {
 
     @Override
     public void start(Stage primaryStage) {
+        // Compiling the OAS schemas takes about a second; do it while the window builds, not in the
+        // first validation on the UI thread. A validation that comes first simply waits for it.
+        Thread.ofVirtual().name("oas-schema-warm-up").start(OasValidator::prepare);
         boolean darkTheme = THEME_DARK.equals(PREFS.get(THEME_PREF_KEY, THEME_LIGHT));
         setTheme(darkTheme);
 
@@ -240,21 +243,25 @@ public class MainApp extends Application {
     }
 
     private MenuBar buildMenuBar(boolean darkTheme) {
-        // 3.0 comes first and takes the shortcut: it is the default, as for the document shown on start.
-        MenuItem new30 = new MenuItem(OasVersion.V3_0.label());
-        new30.setAccelerator(new KeyCodeCombination(KeyCode.N, KeyCombination.SHORTCUT_DOWN));
-        new30.setOnAction(e -> newDocument(OasVersion.V3_0));
-        MenuItem new31 = new MenuItem(OasVersion.V3_1.label());
-        new31.setOnAction(e -> newDocument(OasVersion.V3_1));
-        Menu newMenu = new Menu("New", null, new30, new31);
+        // One entry per version, oldest first. 3.0 takes the shortcut: it is the default, as for the
+        // document shown on start.
+        Menu newMenu = new Menu("New");
+        for (OasVersion version : OasVersion.values()) {
+            MenuItem item = new MenuItem(version.label());
+            item.setOnAction(e -> newDocument(version));
+            if (version == OasVersion.V3_0) {
+                item.setAccelerator(new KeyCodeCombination(KeyCode.N, KeyCombination.SHORTCUT_DOWN));
+            }
+            newMenu.getItems().add(item);
+        }
 
         MenuItem open = new MenuItem("Open...");
         open.setOnAction(e -> openFile());
 
-        saveItem = new MenuItem("Save");
+        MenuItem saveItem = new MenuItem("Save");
         saveItem.setOnAction(e -> save());
 
-        saveAsItem = new MenuItem("Save As...");
+        MenuItem saveAsItem = new MenuItem("Save As...");
         saveAsItem.setOnAction(e -> saveAs());
 
         MenuItem settings = new MenuItem("Settings...");
@@ -354,15 +361,7 @@ public class MainApp extends Application {
         }
     }
 
-    /** A Swagger 2.0 document is import-only: it is never written, only converted. */
-    private boolean isImportOnly() {
-        return document.getVersion().orElse(null) == OasVersion.V2_0;
-    }
-
     private void save() {
-        if (isImportOnly()) {
-            return;
-        }
         if (currentFile == null) {
             saveAs();
             return;
@@ -378,9 +377,6 @@ public class MainApp extends Application {
      * extension to a name typed without one.
      */
     private void saveAs() {
-        if (isImportOnly()) {
-            return;
-        }
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Save OpenAPI document");
         var yamlFilter = new FileChooser.ExtensionFilter("YAML files", "*.yaml", "*.yml");
@@ -437,14 +433,9 @@ public class MainApp extends Application {
     void refreshOutline() {
         TreeItem<OutlineNode> root = new TreeItem<>(new OutlineNode(titleOrDefault(), null));
         root.setExpanded(true);
-        if (isImportOnly()) {
-            showImportOnly(root);
-            return;
-        }
 
         root.getChildren().add(new TreeItem<>(
-                new OutlineNode("Info", () -> InfoPane.build(document.getInfo(), document.getExternalDocs(),
-                        document.getVersion().orElse(OasVersion.V3_0)))));
+                new OutlineNode("Info", () -> InfoPane.build(document))));
         root.getChildren().add(new TreeItem<>(
                 new OutlineNode("Servers", () -> ServersPane.build(document))));
         root.getChildren().add(new TreeItem<>(new OutlineNode(
@@ -513,19 +504,6 @@ public class MainApp extends Application {
         outlineView.setShowRoot(true);
     }
 
-    /**
-     * A 2.0 document gets one outline node and no editor panes: the 3.x panes would offer what a 2.0
-     * file cannot hold. The node is selected, so its note shows straight away.
-     */
-    private void showImportOnly(TreeItem<OutlineNode> root) {
-        TreeItem<OutlineNode> note = new TreeItem<>(new OutlineNode(
-                OasVersion.V2_0.label() + " (read-only)", () -> ImportOnlyPane.build(document, this::convert)));
-        root.getChildren().add(note);
-        outlineView.setRoot(root);
-        outlineView.setShowRoot(true);
-        outlineView.getSelectionModel().select(note);
-    }
-
     /** An expanded outline section: its list pane, then one child per entry. */
     private TreeItem<OutlineNode> section(String label, Supplier<Node> list, List<String> names,
                                           Function<String, Node> item) {
@@ -574,9 +552,9 @@ public class MainApp extends Application {
                 () -> refreshAndSelect("Security Schemes"));
     }
 
-    /** Webhooks exist in OAS 3.1; another document shows them only if it carries the key anyway. */
+    /** Webhooks exist since OAS 3.1; a 3.0 document shows them only if it carries the key anyway. */
     private boolean showsWebhooks() {
-        return document.getVersion().orElse(null) == OasVersion.V3_1
+        return document.getVersion().map(v -> v.isAtLeast(OasVersion.V3_1)).orElse(false)
                 || document.getRoot().has(Webhooks.FIELD);
     }
 
@@ -668,14 +646,9 @@ public class MainApp extends Application {
         return original.resolveSibling(base + "-" + version + extension);
     }
 
-    /**
-     * The title, whether the document may be saved — never an import-only one — and the versions it
-     * can be converted to.
-     */
+    /** The title and the versions the document can be converted to. */
     private void updateWindowState() {
         stage.setTitle(windowTitle(currentFile, document.getVersion()));
-        saveItem.setDisable(isImportOnly());
-        saveAsItem.setDisable(isImportOnly());
         convertMenu.getItems().clear();
         document.getVersion().map(converter::targets).orElse(Set.of()).forEach(target -> {
             MenuItem item = new MenuItem(target.label());
@@ -698,6 +671,10 @@ public class MainApp extends Application {
     }
 
     private void showError(String header, String message) {
+        errorDisplay.accept(header, message);
+    }
+
+    private static void errorDialog(String header, String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(APP_NAME);
         alert.setHeaderText(header);
@@ -744,6 +721,10 @@ public class MainApp extends Application {
 
     void setLinkOpener(Consumer<String> linkOpener) {
         this.linkOpener = linkOpener;
+    }
+
+    void setErrorDisplay(BiConsumer<String, String> errorDisplay) {
+        this.errorDisplay = errorDisplay;
     }
 
     private record OutlineNode(String label, Supplier<Node> paneSupplier) {

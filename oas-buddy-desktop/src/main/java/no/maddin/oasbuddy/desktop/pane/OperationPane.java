@@ -96,7 +96,8 @@ public final class OperationPane {
                 FormFields.heading("Responses"), responsesBox, new HBox(8, statusCodeField, addResponseButton),
                 FormFields.heading("Security"), securityBox,
                 FormFields.heading("Callbacks"), callbacksBox,
-                FormFields.heading("Servers"), ServersEditor.override(operation.getServers(), confirmation, "operation"));
+                FormFields.heading("Servers"), ServersEditor.override(operation.getServers(), confirmation, "operation",
+                        components.version()));
     }
 
     /**
@@ -333,6 +334,9 @@ public final class OperationPane {
                 row.getChildren().add(sourcePicker(responses, statusCode, response, responseCatalog,
                         confirmation, refresh));
                 if (!response.isReference()) {
+                    if (ResponseForm.showsSummary(response, responseCatalog.version())) {
+                        row.getChildren().addAll(new Label("Summary"), ResponseForm.summaryField(response));
+                    }
                     row.getChildren().addAll(new Label(FormFields.DESCRIPTION), ResponseForm.descriptionField(response));
                     card.getChildren().add(
                             ContentEditor.build(response.getContent(), schemaNames, responseCatalog, confirmation));
