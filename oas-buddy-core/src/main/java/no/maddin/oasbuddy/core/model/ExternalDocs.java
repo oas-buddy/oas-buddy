@@ -1,6 +1,6 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * The {@code externalDocs} object that can hang off the document root, a tag, an operation and a

@@ -2,7 +2,7 @@ package no.maddin.oasbuddy.desktop;
 
 import no.maddin.oasbuddy.core.model.Constraint;
 import no.maddin.oasbuddy.core.model.HttpMethod;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.JsonNodeFactory;
 import javafx.collections.ObservableList;
 import javafx.scene.control.ListView;
 import javafx.stage.Stage;

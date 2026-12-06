@@ -1,10 +1,9 @@
 package no.maddin.oasbuddy.core.document;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.StringNode;
 
-import java.io.IOException;
 import java.util.Map;
 import java.util.StringJoiner;
 
@@ -80,7 +79,7 @@ final class IntellijJsonWriter {
         for (Map.Entry<String, JsonNode> field : node.properties()) {
             remaining--;
             newline(level + 1);
-            append(scalar(TextNode.valueOf(field.getKey())) + ": ");
+            append(scalar(StringNode.valueOf(field.getKey())) + ": ");
             element(field.getValue(), level + 1, remaining > 0);
         }
         newline(level);
@@ -180,11 +179,7 @@ final class IntellijJsonWriter {
     }
 
     private static String scalar(JsonNode node) {
-        try {
-            return SCALARS.writeValueAsString(node);
-        } catch (IOException e) {
-            throw new IllegalStateException("A JSON scalar could not be written: " + node, e);
-        }
+        return SCALARS.writeValueAsString(node);
     }
 
     private boolean fits(int width) {

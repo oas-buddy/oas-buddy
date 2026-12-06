@@ -1,6 +1,6 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /** A server's {@code variables} map. */
 public final class ServerVariables extends NamedObjects<ServerVariable> {

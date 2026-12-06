@@ -1,10 +1,10 @@
 package no.maddin.oasbuddy.core.validation;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 import no.maddin.oasbuddy.core.document.OasDocument;
 import no.maddin.oasbuddy.core.document.OasVersion;
 
@@ -25,7 +25,7 @@ import java.util.Optional;
 public final class OasValidator {
 
     /** Reads YAML and, YAML being a superset of it, JSON. */
-    private static final ObjectMapper YAML = new ObjectMapper(new YAMLFactory());
+    private static final ObjectMapper YAML = new YAMLMapper();
 
     /** What the editor checks beyond the schema, in the order its messages are listed. */
     private static final List<Check> CHECKS = List.of(
@@ -47,7 +47,7 @@ public final class OasValidator {
     public ValidationResult validate(String content) {
         try {
             return validate(YAML.readTree(content));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return new ValidationResult(List.of(new ValidationMessage(ValidationSeverity.ERROR,
                     "The document cannot be read: " + e.getOriginalMessage()
                             + (e.getLocation() == null ? "" : " (line " + e.getLocation().getLineNr()
@@ -79,7 +79,7 @@ public final class OasValidator {
         JsonNode openapi = root.get("openapi");
         messages.add(new ValidationMessage(ValidationSeverity.ERROR, openapi == null
                 ? "Required field 'openapi' is missing (at document root)"
-                : "OpenAPI version '" + openapi.asText() + "' is not supported: OAS Buddy validates 3.0, 3.1"
+                : "OpenAPI version '" + openapi.asString("") + "' is not supported: OAS Buddy validates 3.0, 3.1"
                         + " and 3.2, so the document is checked as 3.0"));
         SchemaValidation.validate(root, OasSchema.V3_0).stream()
                 .filter(message -> !message.message().contains("(at openapi)")

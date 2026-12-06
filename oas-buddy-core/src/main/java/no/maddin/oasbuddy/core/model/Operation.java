@@ -1,7 +1,7 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.JsonNodes;
 
 import java.util.ArrayList;
@@ -78,7 +78,7 @@ public final class Operation {
         var existing = node.get("tags");
         if (existing instanceof ArrayNode arrayNode) {
             for (var element : arrayNode) {
-                tags.add(element.asText());
+                tags.add(element.asString(""));
             }
         }
         return tags;

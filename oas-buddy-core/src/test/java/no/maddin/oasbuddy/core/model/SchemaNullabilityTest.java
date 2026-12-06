@@ -1,6 +1,6 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.DocumentReader;
 import no.maddin.oasbuddy.core.document.JsonNodes;
@@ -223,7 +223,7 @@ class SchemaNullabilityTest {
     }
 
     private static ObjectNode schema(String yaml) {
-        return DocumentReader.read("s: " + yaml, DocumentFormat.YAML).getRoot().get("s").deepCopy();
+        return (ObjectNode) DocumentReader.read("s: " + yaml, DocumentFormat.YAML).getRoot().get("s").deepCopy();
     }
 
     private static List<String> fieldNames(ObjectNode node) {

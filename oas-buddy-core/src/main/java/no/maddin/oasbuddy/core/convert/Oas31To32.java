@@ -1,8 +1,8 @@
 package no.maddin.oasbuddy.core.convert;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.JsonNodes;
 import no.maddin.oasbuddy.core.document.OasVersion;
 import no.maddin.oasbuddy.core.document.SchemaWalker;
@@ -77,7 +77,7 @@ public final class Oas31To32 implements ConversionStep {
             }
             for (String index : JsonNodes.fieldNames(moved)) {
                 JsonNode parameter = moved.get(index);
-                String name = ComponentReferences.nameOf(KEPT_PARAMETERS, parameter.path(Oas32To31.REF).asText(null));
+                String name = ComponentReferences.nameOf(KEPT_PARAMETERS, parameter.path(Oas32To31.REF).asString(null));
                 if (name != null) {
                     ((ObjectNode) parameter).put(Oas32To31.REF, ComponentReferences.ref(Oas32To31.PARAMETERS, name));
                 }

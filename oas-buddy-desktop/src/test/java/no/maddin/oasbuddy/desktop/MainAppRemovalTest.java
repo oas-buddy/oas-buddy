@@ -179,7 +179,7 @@ class MainAppRemovalTest extends ApplicationTest {
     @Test
     void aPathThatIsNotAnObjectStillShowsInTheOutlineAndCanBeRemoved() {
         interact(() -> {
-            ((com.fasterxml.jackson.databind.node.ObjectNode) app.getDocument().getRoot().get("paths")).putNull("/odd");
+            ((tools.jackson.databind.node.ObjectNode) app.getDocument().getRoot().get("paths")).putNull("/odd");
             app.refreshOutline();
         });
         assertTrue(outlineChildren("Paths").contains("/odd"));

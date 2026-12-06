@@ -1,7 +1,7 @@
 package no.maddin.oasbuddy.desktop.pane;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.IntNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.IntNode;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.OasDocument;
 import no.maddin.oasbuddy.core.document.OasVersion;
@@ -78,8 +78,8 @@ class VersionGatedPanesTest extends ApplicationTest {
         interact(() -> flag("Nullable").setSelected(true));
 
         JsonNode code = raw(document);
-        assertTrue(code.get("nullable").asBoolean());
-        assertEquals("string", code.get("type").asText());
+        assertTrue(code.get("nullable").asBoolean(false));
+        assertEquals("string", code.get("type").asString(""));
     }
 
     @Test

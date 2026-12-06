@@ -1,8 +1,8 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.StringNode;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.DocumentReader;
 import no.maddin.oasbuddy.core.document.DocumentWriter;
@@ -49,13 +49,13 @@ class ResponseLinksTest {
         Link link = response.getLinks().add("GetPet");
         link.setOperationId("getPet");
         link.setDescription("The pet just created");
-        link.getParameters().put("petId", TextNode.valueOf("$response.body#/id"));
-        link.setRequestBody(TextNode.valueOf("$request.body"));
+        link.getParameters().put("petId", StringNode.valueOf("$response.body#/id"));
+        link.setRequestBody(StringNode.valueOf("$request.body"));
 
         ObjectNode written = (ObjectNode) node.get("links").get("GetPet");
-        assertEquals("getPet", written.get("operationId").asText());
-        assertEquals("$response.body#/id", written.get("parameters").get("petId").asText());
-        assertEquals("$request.body", written.get("requestBody").asText());
+        assertEquals("getPet", written.get("operationId").asString(""));
+        assertEquals("$response.body#/id", written.get("parameters").get("petId").asString(""));
+        assertEquals("$request.body", written.get("requestBody").asString(""));
 
         link.getParameters().remove("petId");
         assertFalse(written.has("parameters"));
@@ -66,9 +66,9 @@ class ResponseLinksTest {
     @Test
     void parameterRenameKeepsPositionAndRefusesACollision() {
         Link link = response.getLinks().add("L");
-        link.getParameters().put("a", TextNode.valueOf("1"));
-        link.getParameters().put("b", TextNode.valueOf("2"));
-        link.getParameters().put("c", TextNode.valueOf("3"));
+        link.getParameters().put("a", StringNode.valueOf("1"));
+        link.getParameters().put("b", StringNode.valueOf("2"));
+        link.getParameters().put("c", StringNode.valueOf("3"));
 
         assertTrue(link.getParameters().rename("b", "z"));
         assertEquals(List.of("a", "z", "c"), link.getParameters().names());
@@ -134,7 +134,7 @@ class ResponseLinksTest {
 
             Link shared = document.getComponents().getLinks().addLink("GetPet");
             shared.setOperationId("getPet");
-            shared.getParameters().put("petId", TextNode.valueOf("$response.body#/id"));
+            shared.getParameters().put("petId", StringNode.valueOf("$response.body#/id"));
             var ok = document.getPaths().addPath("/a").addOperation(HttpMethod.GET)
                     .getResponses().addResponse("200");
             ok.getLinks().referTo("pet", "GetPet");

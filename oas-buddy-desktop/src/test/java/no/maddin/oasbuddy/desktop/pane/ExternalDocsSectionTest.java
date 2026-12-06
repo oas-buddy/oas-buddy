@@ -93,6 +93,6 @@ class ExternalDocsSectionTest extends ApplicationTest {
         show(InfoPane.build(document));
 
         assertTrue(lookup("." + ExternalDocsSection.URL_CLASS).tryQuery().isEmpty());
-        assertEquals("oops", document.getRoot().get("externalDocs").asText());
+        assertEquals("oops", document.getRoot().get("externalDocs").asString(""));
     }
 }

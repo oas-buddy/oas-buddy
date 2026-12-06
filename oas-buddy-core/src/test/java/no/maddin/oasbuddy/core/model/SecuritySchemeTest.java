@@ -195,7 +195,7 @@ class SecuritySchemeTest {
         SecurityScheme scheme = document.getComponents().getSecuritySchemes().addScheme("Auth");
         scheme.setType("oauth2");
         scheme.getFlows().addFlow("password").setScope("admin", "everything");
-        ((com.fasterxml.jackson.databind.node.ObjectNode) document.getRoot().at("/components/securitySchemes/Auth/flows"))
+        ((tools.jackson.databind.node.ObjectNode) document.getRoot().at("/components/securitySchemes/Auth/flows"))
                 .putNull("implicit");
 
         assertEquals(List.of("admin"), scheme.declaredScopes());

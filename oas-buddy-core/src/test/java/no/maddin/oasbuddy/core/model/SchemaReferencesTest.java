@@ -1,6 +1,6 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.DocumentReader;
 import no.maddin.oasbuddy.core.document.OasDocument;
@@ -106,7 +106,7 @@ class SchemaReferencesTest {
                 () -> assertEquals(3, count),
                 () -> assertEquals("#/components/schemas/Animal",
                         document.getRoot().get("components").get("schemas").get("Dog")
-                                .get("allOf").get(0).get("$ref").asText()));
+                                .get("allOf").get(0).get("$ref").asString("")));
     }
 
     @Test

@@ -1,9 +1,9 @@
 package no.maddin.oasbuddy.core.document;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,14 +53,14 @@ public final class JsonNodes {
     public static List<String> fieldNames(JsonNode node) {
         List<String> names = new ArrayList<>();
         if (node instanceof ObjectNode objectNode) {
-            objectNode.fieldNames().forEachRemaining(names::add);
+            objectNode.propertyNames().forEach(names::add);
         }
         return names;
     }
 
     public static String text(ObjectNode node, String field) {
         var value = node.get(field);
-        return value == null || value.isNull() ? null : value.asText();
+        return value == null || value.isNull() ? null : value.asString("");
     }
 
     public static void setText(ObjectNode node, String field, String value) {
@@ -73,7 +73,7 @@ public final class JsonNodes {
 
     public static Boolean bool(ObjectNode node, String field) {
         var value = node.get(field);
-        return value == null || value.isNull() ? null : value.asBoolean();
+        return value == null || value.isNull() ? null : value.asBoolean(false);
     }
 
     public static void setBool(ObjectNode node, String field, Boolean value) {

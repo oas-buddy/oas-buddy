@@ -197,7 +197,7 @@ class OAuthFlowsPaneTest extends ApplicationTest {
     void aFlowThatIsNotAnObjectShowsAsOnWithANoteAndCanBeSwitchedOff() {
         interact(() -> {
             scheme.getFlows().addFlow("password");
-            ((com.fasterxml.jackson.databind.node.ObjectNode) document.getRoot()
+            ((tools.jackson.databind.node.ObjectNode) document.getRoot()
                     .at("/components/securitySchemes/OAuth/flows")).putNull("implicit");
             rebuild();
         });

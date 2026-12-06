@@ -1,7 +1,7 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.DocumentReader;
 import no.maddin.oasbuddy.core.document.DocumentWriter;
@@ -47,8 +47,8 @@ class ResponseHeadersTest {
         header.getSchema().setType("integer");
 
         ObjectNode written = (ObjectNode) node.get("headers").get("X-Rate-Limit");
-        assertEquals("Calls left", written.get("description").asText());
-        assertEquals("integer", written.get("schema").get("type").asText());
+        assertEquals("Calls left", written.get("description").asString(""));
+        assertEquals("integer", written.get("schema").get("type").asString(""));
         assertFalse(written.has("name"));
         assertFalse(written.has("in"));
     }

@@ -1,8 +1,8 @@
 package no.maddin.oasbuddy.core.convert;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.JsonNodes;
 import no.maddin.oasbuddy.core.document.OasVersion;
 import no.maddin.oasbuddy.core.document.SchemaWalker;
@@ -103,7 +103,7 @@ public final class Oas32To31 implements ConversionStep {
     }
 
     private static boolean isQuerystring(JsonNode parameter) {
-        return QUERYSTRING.equals(parameter.path(IN).asText());
+        return QUERYSTRING.equals(parameter.path(IN).asString(""));
     }
 
     private static void setAsideIn(ObjectNode schema, String object, String keyword, List<String> location,
@@ -188,18 +188,18 @@ public final class Oas32To31 implements ConversionStep {
 
         /** The querystring component this entry refers to, or {@code null}. */
         private String referredName(JsonNode parameter) {
-            String name = ComponentReferences.nameOf(PARAMETERS, parameter.path(REF).asText(null));
+            String name = ComponentReferences.nameOf(PARAMETERS, parameter.path(REF).asString(null));
             return name != null && querystringComponents.contains(name) ? name : null;
         }
 
         @Override
         public void parameter(ObjectNode parameter, List<String> location) {
-            String in = parameter.path(IN).asText();
+            String in = parameter.path(IN).asString("");
             if (!"query".equals(in)) {
                 Kept.setAside(parameter, ALLOW_RESERVED, location,
                         "allowReserved on a parameter not in the query" + NOT_IN_31, null, conflicts);
             }
-            if (COOKIE.equals(in) && COOKIE.equals(parameter.path(STYLE).asText())) {
+            if (COOKIE.equals(in) && COOKIE.equals(parameter.path(STYLE).asString(""))) {
                 Kept.setAside(parameter, STYLE, location, "the cookie parameter style cookie" + NOT_IN_31,
                         "the parameter falls back to style form", conflicts);
             }

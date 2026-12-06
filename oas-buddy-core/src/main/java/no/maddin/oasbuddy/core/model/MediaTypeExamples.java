@@ -1,6 +1,6 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /** A media type's (or parameter's) named {@code examples}, each inline or a reference to {@code components.examples}. */
 public final class MediaTypeExamples extends ReferableObjects<Example> {

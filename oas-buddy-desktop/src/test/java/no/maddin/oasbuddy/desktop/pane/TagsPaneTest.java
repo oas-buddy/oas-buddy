@@ -59,8 +59,8 @@ class TagsPaneTest extends ApplicationTest {
                 .toList();
         interact(() -> descriptions.get(1).setText("edited"));
 
-        assertEquals("first", array.get(0).get("description").asText(), "the first tag must be left alone");
-        assertEquals("edited", array.get(1).get("description").asText());
+        assertEquals("first", array.get(0).get("description").asString(""), "the first tag must be left alone");
+        assertEquals("edited", array.get(1).get("description").asString(""));
     }
 
     @Test

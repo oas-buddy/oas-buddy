@@ -1,8 +1,9 @@
 package no.maddin.oasbuddy.core.validation;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import io.openapiprocessor.jackson.JacksonConverter;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import io.openapiprocessor.jackson3.JacksonConverter;
 import io.openapiprocessor.jsonschema.ouput.OutputConverter;
 import io.openapiprocessor.jsonschema.ouput.OutputUnit;
 import io.openapiprocessor.jsonschema.reader.UriReader;
@@ -33,7 +34,7 @@ import java.util.Objects;
  */
 final class SchemaValidation {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = new JsonMapper();
 
     private SchemaValidation() {
     }

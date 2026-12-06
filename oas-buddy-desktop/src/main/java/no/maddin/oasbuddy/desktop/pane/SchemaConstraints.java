@@ -1,8 +1,8 @@
 package no.maddin.oasbuddy.desktop.pane;
 
 import atlantafx.base.theme.Styles;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.BooleanNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.BooleanNode;
 import javafx.scene.Node;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
@@ -78,7 +78,7 @@ final class SchemaConstraints {
         if (constraint.kind(version) == Constraint.Kind.BOOLEAN) {
             CheckBox checkBox = new CheckBox();
             checkBox.getStyleClass().add(styleClass(constraint));
-            checkBox.setSelected(current != null && current.asBoolean());
+            checkBox.setSelected(current != null && current.asBoolean(false));
             // false is the default, so it is never written; see Constraint.Kind.BOOLEAN.
             checkBox.selectedProperty().addListener((obs, oldVal, newVal) ->
                     schema.setConstraint(constraint, newVal ? BooleanNode.TRUE : null));
@@ -110,7 +110,7 @@ final class SchemaConstraints {
         if (value == null) {
             return "";
         }
-        return value.isTextual() ? value.asText() : value.toString();
+        return value.isString() ? value.asString("") : value.toString();
     }
 
     private static Label muted(String text) {

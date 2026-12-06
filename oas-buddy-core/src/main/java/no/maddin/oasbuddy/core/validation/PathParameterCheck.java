@@ -1,9 +1,9 @@
 package no.maddin.oasbuddy.core.validation;
 
-import com.fasterxml.jackson.core.JsonPointer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JsonPointer;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.OasVersion;
 import no.maddin.oasbuddy.core.model.HttpMethod;
 
@@ -90,8 +90,8 @@ final class PathParameterCheck {
                 JsonNode resolved = resolve(root, parameter);
                 if (resolved == null) {
                     unresolved = true;
-                } else if ("path".equals(resolved.path("in").asText())) {
-                    names.add(resolved.path("name").asText());
+                } else if ("path".equals(resolved.path("in").asString(""))) {
+                    names.add(resolved.path("name").asString(""));
                 }
             }
         }
@@ -101,10 +101,10 @@ final class PathParameterCheck {
     /** The parameter itself, the one a local {@code $ref} points at, or null for one that does not resolve. */
     private static JsonNode resolve(JsonNode root, JsonNode parameter) {
         JsonNode ref = parameter.get("$ref");
-        if (ref == null || !ref.isTextual()) {
+        if (ref == null || !ref.isString()) {
             return parameter;
         }
-        String text = ref.asText();
+        String text = ref.asString("");
         if (!text.startsWith("#/")) {
             return null;
         }

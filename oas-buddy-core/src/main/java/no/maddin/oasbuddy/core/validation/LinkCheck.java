@@ -1,7 +1,7 @@
 package no.maddin.oasbuddy.core.validation;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.OasDocument;
 import no.maddin.oasbuddy.core.document.OasVersion;
 import no.maddin.oasbuddy.core.model.Callbacks;
@@ -66,7 +66,7 @@ final class LinkCheck {
     private static void collectItemIds(JsonNode pathItem, Set<String> ids) {
         for (HttpMethod method : HttpMethod.values()) {
             if (pathItem.path(method.fieldName()) instanceof ObjectNode operation) {
-                String id = operation.path(Operation.OPERATION_ID).asText(null);
+                String id = operation.path(Operation.OPERATION_ID).asString(null);
                 if (id != null) {
                     ids.add(id);
                 }
@@ -137,7 +137,7 @@ final class LinkCheck {
         }
 
         private void check(ObjectNode link, String where) {
-            String id = link.path(Operation.OPERATION_ID).asText(null);
+            String id = link.path(Operation.OPERATION_ID).asString(null);
             if (id != null && !ids.contains(id)) {
                 error("Link targets operationId \"" + id + "\", which no operation declares (at " + where + ")");
             }

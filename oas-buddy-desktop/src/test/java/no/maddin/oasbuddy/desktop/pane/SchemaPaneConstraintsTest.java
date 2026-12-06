@@ -1,7 +1,7 @@
 package no.maddin.oasbuddy.desktop.pane;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.OasDocument;
 import no.maddin.oasbuddy.core.model.Constraint;
@@ -121,7 +121,7 @@ class SchemaPaneConstraintsTest extends ApplicationTest {
                 .queryAs(CheckBox.class);
 
         interact(() -> unique.setSelected(true));
-        assertTrue(raw("Code").get("uniqueItems").asBoolean());
+        assertTrue(raw("Code").get("uniqueItems").asBoolean(false));
 
         interact(() -> unique.setSelected(false));
         assertFalse(raw("Code").has("uniqueItems"));

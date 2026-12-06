@@ -1,8 +1,8 @@
 package no.maddin.oasbuddy.core.validation;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.OasVersion;
 import no.maddin.oasbuddy.core.model.HttpMethod;
 
@@ -48,7 +48,7 @@ final class TagCheck {
         Set<String> reported = new HashSet<>();
         if (root.path("tags") instanceof ArrayNode tags) {
             for (JsonNode tag : tags) {
-                String name = tag.path("name").asText(null);
+                String name = tag.path("name").asString(null);
                 if (name != null && !defined.add(name) && reported.add(name)) {
                     messages.add(new ValidationMessage(ValidationSeverity.ERROR,
                             "Tag \"" + name + "\" is declared more than once (at tags)"));
@@ -67,7 +67,7 @@ final class TagCheck {
             if (pathItemNode.get(method.fieldName()) instanceof ObjectNode operation
                     && operation.get("tags") instanceof ArrayNode tags) {
                 for (JsonNode tagNode : tags) {
-                    String tag = tagNode.asText(null);
+                    String tag = tagNode.asString(null);
                     if (tag != null && !defined.contains(tag)) {
                         messages.add(warning(method.name() + " " + path
                                 + " uses undefined tag \"" + tag + "\"."));

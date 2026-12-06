@@ -1,6 +1,6 @@
 package no.maddin.oasbuddy.core.document;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,13 +1,15 @@
 package no.maddin.oasbuddy.core.document;
 
-import com.fasterxml.jackson.core.JsonLocation;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactoryBuilder;
-import com.fasterxml.jackson.dataformat.yaml.YAMLGenerator;
+import tools.jackson.core.TokenStreamLocation;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.dataformat.yaml.YAMLFactory;
+import tools.jackson.dataformat.yaml.YAMLFactoryBuilder;
+import tools.jackson.dataformat.yaml.YAMLMapper;
+import tools.jackson.dataformat.yaml.YAMLWriteFeature;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -40,8 +42,8 @@ public final class DocumentReader {
                 throw new UnsupportedDocumentException(OasVersion.SWAGGER_20_NOT_SUPPORTED);
             }
             return OasDocument.wrap(root, format);
-        } catch (JsonProcessingException e) {
-            JsonLocation location = e.getLocation();
+        } catch (JacksonException e) {
+            TokenStreamLocation location = e.getLocation();
             Integer line = location != null ? location.getLineNr() : null;
             Integer column = location != null ? location.getColumnNr() : null;
             throw new DocumentParseException(
@@ -51,7 +53,7 @@ public final class DocumentReader {
 
     static ObjectMapper mapperFor(DocumentFormat format) {
         return switch (format) {
-            case JSON -> new ObjectMapper();
+            case JSON -> new JsonMapper();
             // These are generator features, so they shape what we write without affecting reads.
             //
             // SPLIT_LINES is on by default and hard-wraps a long description at about eighty
@@ -63,7 +65,7 @@ public final class DocumentReader {
             // on its own MINIMIZE_QUOTES only keeps the quotes around YAML's reserved words (true,
             // null, ...), so the string "3.0" would be written as a bare 3.0 and read back as a
             // number. DocumentWriterTest guards that case.
-            case YAML -> new ObjectMapper(yamlFactory().build());
+            case YAML -> new YAMLMapper(yamlFactory().build());
         };
     }
 
@@ -73,9 +75,9 @@ public final class DocumentReader {
      */
     static YAMLFactoryBuilder yamlFactory() {
         return YAMLFactory.builder()
-                .disable(YAMLGenerator.Feature.WRITE_DOC_START_MARKER)
-                .disable(YAMLGenerator.Feature.SPLIT_LINES)
-                .enable(YAMLGenerator.Feature.MINIMIZE_QUOTES)
-                .enable(YAMLGenerator.Feature.ALWAYS_QUOTE_NUMBERS_AS_STRINGS);
+                .disable(YAMLWriteFeature.WRITE_DOC_START_MARKER)
+                .disable(YAMLWriteFeature.SPLIT_LINES)
+                .enable(YAMLWriteFeature.MINIMIZE_QUOTES)
+                .enable(YAMLWriteFeature.ALWAYS_QUOTE_NUMBERS_AS_STRINGS);
     }
 }

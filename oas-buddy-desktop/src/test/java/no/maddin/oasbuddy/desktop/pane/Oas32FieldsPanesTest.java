@@ -1,6 +1,6 @@
 package no.maddin.oasbuddy.desktop.pane;
 
-import com.fasterxml.jackson.databind.node.IntNode;
+import tools.jackson.databind.node.IntNode;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.CheckBox;

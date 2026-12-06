@@ -1,6 +1,6 @@
 package no.maddin.oasbuddy.core.convert;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.DocumentReader;
 import no.maddin.oasbuddy.core.document.DocumentWriter;
@@ -100,8 +100,8 @@ class Oas32To31Test {
 
         assertEquals("[]", root.at("/paths/~1search/get/parameters").toString());
         assertEquals("#/components/x-oasbuddy-parameters/Search",
-                root.at("/paths/~1search/get/x-oasbuddy-parameters/0/$ref").asText());
-        assertEquals("querystring", root.at("/components/x-oasbuddy-parameters/Search/in").asText());
+                root.at("/paths/~1search/get/x-oasbuddy-parameters/0/$ref").asString(""));
+        assertEquals("querystring", root.at("/components/x-oasbuddy-parameters/Search/in").asString(""));
     }
 
     /** The acceptance criterion: what 3.2 → 3.1 sets aside, 3.1 → 3.2 restores, key order included. */
@@ -221,9 +221,9 @@ class Oas32To31Test {
 
         JsonNode root = converter.convert(document, OasVersion.V3_2).converted().getRoot();
 
-        assertEquals(List.of("a", "b"), root.at("/paths/~1a/parameters").findValuesAsText("name"));
-        assertEquals("query", root.at("/components/parameters/Search/in").asText(), "never overwritten");
-        assertEquals("querystring", root.at("/components/x-oasbuddy-parameters/Search/in").asText());
+        assertEquals(List.of("a", "b"), root.at("/paths/~1a/parameters").findValuesAsString("name"));
+        assertEquals("query", root.at("/components/parameters/Search/in").asString(""), "never overwritten");
+        assertEquals("querystring", root.at("/components/x-oasbuddy-parameters/Search/in").asString(""));
     }
 
     private List<String> messages(OasDocument document) {

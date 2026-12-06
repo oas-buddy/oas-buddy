@@ -1,7 +1,7 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.DocumentReader;
 import no.maddin.oasbuddy.core.document.DocumentWriter;
@@ -167,7 +167,7 @@ class ParameterSerializationTest {
             tags.setExplode(false);
             tags.setAllowReserved(true);
             tags.setDeprecated(true);
-            tags.setExample(JsonNodeFactory.instance.textNode("a|b"));
+            tags.setExample(JsonNodeFactory.instance.stringNode("a|b"));
             tags.getExamples().add("two").setSummary("Two tags");
 
             OasDocument reloaded = DocumentReader.read(DocumentWriter.write(document), format);

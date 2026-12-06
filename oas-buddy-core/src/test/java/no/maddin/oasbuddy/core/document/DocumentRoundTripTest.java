@@ -1,8 +1,8 @@
 package no.maddin.oasbuddy.core.document;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -177,13 +177,13 @@ class DocumentRoundTripTest {
     private static void assertMediaTypesRoundTrip(DocumentFormat format) {
         OasDocument original = OasDocument.newDocument(format);
         original.getComponents().getExamples().addExample("Cat")
-                .setValue(com.fasterxml.jackson.databind.node.TextNode.valueOf("Tom"));
+                .setValue(tools.jackson.databind.node.StringNode.valueOf("Tom"));
         var get = original.getPaths().addPath("/pets").addOperation(no.maddin.oasbuddy.core.model.HttpMethod.GET);
         var ok = get.getResponses().addResponse("200");
         ok.setDescription("OK");
         var xml = ok.getContent().add("application/xml");
         xml.getSchema().setType("string");
-        xml.setExample(com.fasterxml.jackson.databind.node.TextNode.valueOf("<pet/>"));
+        xml.setExample(tools.jackson.databind.node.StringNode.valueOf("<pet/>"));
         var json = ok.getContent().add("application/json");
         json.getSchema().referTo("Pet");
         json.getExamples().referTo("cat", "Cat");
@@ -424,7 +424,7 @@ class DocumentRoundTripTest {
 
     private static List<String> fieldNames(JsonNode node) {
         List<String> names = new ArrayList<>();
-        node.fieldNames().forEachRemaining(names::add);
+        node.propertyNames().forEach(names::add);
         return names;
     }
 
@@ -446,7 +446,7 @@ class DocumentRoundTripTest {
 
     private static void collectFieldOrder(JsonNode node, List<String> order) {
         if (node instanceof ObjectNode objectNode) {
-            Iterator<String> names = objectNode.fieldNames();
+            Iterator<String> names = objectNode.propertyNames().iterator();
             while (names.hasNext()) {
                 String name = names.next();
                 order.add(name);

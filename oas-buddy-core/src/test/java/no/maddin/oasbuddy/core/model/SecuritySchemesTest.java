@@ -22,7 +22,7 @@ class SecuritySchemesTest {
         document.getComponents().getSecuritySchemes().addScheme("ApiKeyAuth").setType("apiKey");
 
         assertEquals("apiKey",
-                document.getRoot().get("components").get("securitySchemes").get("ApiKeyAuth").get("type").asText());
+                document.getRoot().get("components").get("securitySchemes").get("ApiKeyAuth").get("type").asString(""));
     }
 
     @Test

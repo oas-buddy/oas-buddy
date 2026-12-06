@@ -104,7 +104,7 @@ final class LinkForm {
         HBox.setHgrow(valueField, Priority.ALWAYS);
         valueField.textProperty().addListener((obs, was, now) -> {
             var value = SchemaValues.parse(now, null);
-            parameters.put(name, value == null ? com.fasterxml.jackson.databind.node.TextNode.valueOf("") : value);
+            parameters.put(name, value == null ? tools.jackson.databind.node.StringNode.valueOf("") : value);
         });
 
         Button remove = new Button("Remove");
@@ -127,7 +127,7 @@ final class LinkForm {
         Runnable addParameter = () -> {
             String name = nameField.getText();
             if (name != null && !name.isBlank() && !parameters.names().contains(name.strip())) {
-                parameters.put(name.strip(), com.fasterxml.jackson.databind.node.TextNode.valueOf(""));
+                parameters.put(name.strip(), tools.jackson.databind.node.StringNode.valueOf(""));
                 refresh.run();
             }
         };
