@@ -121,6 +121,67 @@ class ParameterSerializationTest {
     }
 
     @Test
+    void querystringIsALocationFrom32() {
+        assertEquals(List.of("query", "path", "header", "cookie"), ParameterStyles.locations(OasVersion.V3_1));
+        assertEquals(List.of("query", "path", "header", "cookie", "querystring"),
+                ParameterStyles.locations(OasVersion.V3_2));
+        assertEquals(List.of(), ParameterStyles.validFor("querystring", OasVersion.V3_2), "no style applies");
+        assertFalse(ParameterStyles.allowsReserved("querystring", OasVersion.V3_2));
+    }
+
+    /** OAS 3.2: a querystring parameter takes no serialization fields and its schema moves under content, in place. */
+    @Test
+    void changingToQuerystringMovesTheSchemaIntoContentAndDropsTheSerializationFields() {
+        node.put("name", "filter");
+        node.put("in", "query");
+        node.put("style", "deepObject");
+        node.put("explode", true);
+        node.put("allowReserved", true);
+        node.put("allowEmptyValue", true);
+        node.putObject("schema").put("type", "object");
+        node.put("description", "what to look for");
+        node.put("example", "x");
+
+        parameter.changeIn("querystring", OasVersion.V3_2);
+
+        assertEquals(List.of("name", "in", "content", "description", "example"), List.copyOf(node.propertyNames()));
+        assertEquals("object", parameter.getContent().get("application/x-www-form-urlencoded").findSchema().getType());
+        assertNull(parameter.findSchema());
+    }
+
+    @Test
+    void changingToQuerystringWithoutASchemaAddsAnEmptyMediaType() {
+        node.put("name", "q");
+        node.put("in", "query");
+
+        parameter.changeIn("querystring", OasVersion.V3_2);
+
+        assertEquals(List.of("application/x-www-form-urlencoded"), parameter.getContent().mediaTypes());
+    }
+
+    @Test
+    void changingToQuerystringKeepsContentThatIsAlreadyThere() {
+        node.put("in", "query");
+        node.putObject("content").putObject("application/json").putObject("schema").put("type", "object");
+
+        parameter.changeIn("querystring", OasVersion.V3_2);
+
+        assertEquals(List.of("application/json"), parameter.getContent().mediaTypes());
+    }
+
+    /** Content is valid in every location, so leaving querystring keeps it rather than guessing a schema. */
+    @Test
+    void changingAwayFromQuerystringKeepsTheContent() {
+        node.put("in", "querystring");
+        node.putObject("content").putObject("application/x-www-form-urlencoded");
+
+        parameter.changeIn("query", OasVersion.V3_2);
+
+        assertEquals("query", parameter.getIn());
+        assertTrue(parameter.hasContent());
+    }
+
+    @Test
     void explodeIsTriStateAndFlagsWriteOnlyTrue() {
         assertNull(parameter.getExplode());
         parameter.setExplode(false);

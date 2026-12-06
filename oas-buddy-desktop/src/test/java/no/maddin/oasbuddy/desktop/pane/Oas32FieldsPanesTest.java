@@ -286,6 +286,55 @@ class Oas32FieldsPanesTest extends ApplicationTest {
                 .orElseThrow(() -> new AssertionError("no choice " + label)));
     }
 
+    @Test
+    void querystringIsOfferedFrom32AndTurnsTheSchemaIntoContent() {
+        OasDocument older = document(OasVersion.V3_1);
+        older.getComponents().getParameters().addParameter("Filter", "filter", "query");
+        show(() -> ParameterPane.build(older, "Filter", YES, name -> { }));
+        assertFalse(locations().contains("querystring"), locations()::toString);
+
+        OasDocument document = document(OasVersion.V3_2);
+        Parameter parameter = document.getComponents().getParameters().addParameter("Filter", "filter", "query");
+        parameter.getSchema().setType("object");
+        parameter.setStyle("deepObject");
+        show(() -> ParameterPane.build(document, "Filter", YES, name -> { }));
+        assertTrue(locations().contains("querystring"), locations()::toString);
+
+        interact(() -> locationBox().setValue("querystring"));
+
+        assertEquals("object", parameter.getContent().get("application/x-www-form-urlencoded").findSchema().getType());
+        assertNull(parameter.getStyle());
+        assertTrue(lookup("." + ParameterSerialization.STYLE_CLASS).queryAll().isEmpty(), "no style for content");
+        assertEquals(1, lookup("." + ParameterSerialization.CONTENT_CLASS).queryAll().size());
+        assertTrue(lookup(".label").queryAll().stream()
+                        .anyMatch(hasText("content: application/x-www-form-urlencoded")),
+                "the type cell names the content instead of offering a type");
+    }
+
+    /** The form never disagrees with the file: a 3.1 document's querystring parameter shows its location. */
+    @Test
+    void aQuerystringParameterIn31ShowsItsLocation() {
+        OasDocument older = document(OasVersion.V3_1);
+        older.getComponents().getParameters().addParameter("Query", "q", "querystring")
+                .getContent().add("application/x-www-form-urlencoded");
+        show(() -> ParameterPane.build(older, "Query", YES, name -> { }));
+
+        assertEquals("querystring", locationBox().getValue());
+    }
+
+    @SuppressWarnings("unchecked")
+    private ComboBox<String> locationBox() {
+        return (ComboBox<String>) lookup(".combo-box").queryAll().stream()
+                .map(n -> (ComboBox<?>) n)
+                .filter(c -> c.getItems().contains("path"))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("no location picker"));
+    }
+
+    private List<String> locations() {
+        return locationBox().getItems();
+    }
+
     private List<String> styles() {
         return lookup("." + ParameterSerialization.STYLE_CLASS).queryComboBox().getItems().stream()
                 .map(Object::toString).toList();

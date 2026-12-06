@@ -9,6 +9,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 /**
@@ -100,11 +101,15 @@ final class ParametersEditor {
             } else {
                 serialization = new ParameterSerialization(parameter, catalog, confirmation);
                 ParameterSerialization shown = serialization;
+                StackPane type = ParameterForm.typeCell(parameter);
                 row.getChildren().addAll(
                         new Label("Name"), ParameterForm.nameField(parameter),
-                        new Label("In"), ParameterForm.inBox(parameter, catalog.version(), shown::refresh),
+                        new Label("In"), ParameterForm.inBox(parameter, catalog.version(), () -> {
+                            shown.refresh();
+                            ParameterForm.refreshType(type, parameter);
+                        }),
                         ParameterForm.requiredBox(parameter),
-                        new Label("Type"), ParameterForm.typeControl(parameter));
+                        new Label("Type"), type);
             }
         }
 
