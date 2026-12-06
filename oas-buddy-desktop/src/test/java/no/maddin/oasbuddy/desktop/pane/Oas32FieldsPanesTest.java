@@ -17,6 +17,7 @@ import no.maddin.oasbuddy.core.document.OasVersion;
 import no.maddin.oasbuddy.core.model.ApiResponse;
 import no.maddin.oasbuddy.core.model.Example;
 import no.maddin.oasbuddy.core.model.Header;
+import no.maddin.oasbuddy.core.model.MediaType;
 import no.maddin.oasbuddy.core.model.OAuthFlows;
 import no.maddin.oasbuddy.core.model.Parameter;
 import no.maddin.oasbuddy.core.model.SecurityScheme;
@@ -30,6 +31,7 @@ import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -39,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class Oas32FieldsPanesTest extends ApplicationTest {
 
     private static final RemovalConfirmation YES = (question, details) -> true;
+    private static final String ITEM_SCHEMA = "." + ContentEditor.ITEM_SCHEMA_CLASS;
 
     private StackPane holder;
 
@@ -212,6 +215,51 @@ class Oas32FieldsPanesTest extends ApplicationTest {
     }
 
     @Test
+    void itemSchemaIsOfferedFrom32AndRemovedByChoosingNothing() {
+        OasDocument older = document(OasVersion.V3_1);
+        older.getComponents().getResponses().addResponse("Ok").getContent().add("application/jsonl");
+        show(() -> responsePane(older));
+        assertTrue(lookup(ITEM_SCHEMA).queryAll().isEmpty());
+
+        OasDocument document = document(OasVersion.V3_2);
+        MediaType media = document.getComponents().getResponses().addResponse("Ok").getContent()
+                .add("application/jsonl");
+        show(() -> responsePane(document));
+        assertNull(media.findItemSchema(), "showing the picker adds nothing");
+
+        interact(() -> choose(lookup(ITEM_SCHEMA).queryComboBox(), "object"));
+        assertEquals("object", media.findItemSchema().getType());
+        assertNull(media.findSchema(), "the item schema is not the schema");
+
+        interact(() -> lookup(ITEM_SCHEMA).queryComboBox().setValue(null));
+        assertNull(media.findItemSchema());
+    }
+
+    @Test
+    void anItemSchemaIn31IsShown() {
+        OasDocument older = document(OasVersion.V3_1);
+        older.getComponents().getResponses().addResponse("Ok").getContent().add("application/jsonl")
+                .getItemSchema().setType("string");
+        show(() -> responsePane(older));
+
+        assertEquals("string", String.valueOf(lookup(ITEM_SCHEMA).queryComboBox().getValue()));
+    }
+
+    /** Without a {@code schema}, an example is read as the item schema's type. */
+    @Test
+    void anExampleIsTypedAsTheItemSchemaWhenThereIsNoSchema() {
+        OasDocument document = document(OasVersion.V3_2);
+        MediaType media = document.getComponents().getResponses().addResponse("Ok").getContent()
+                .add("application/jsonl");
+        media.getItemSchema().setType("integer");
+        show(() -> responsePane(document));
+
+        interact(() -> lookup(".media-type-example").queryAs(TextField.class).setText("5"));
+
+        assertEquals(IntNode.valueOf(5), media.getExample());
+    }
+
+    @Test
     void theCookieStyleAndAllowReservedOutsideTheQueryFrom32() {
         OasDocument older = document(OasVersion.V3_1);
         older.getComponents().getParameters().addParameter("Session", "session", "cookie");
@@ -227,6 +275,15 @@ class Oas32FieldsPanesTest extends ApplicationTest {
                 .setSelected(true));
 
         assertTrue(parameter.isAllowReserved());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void choose(ComboBox<?> picker, String label) {
+        ComboBox<Object> box = (ComboBox<Object>) picker;
+        box.setValue(box.getItems().stream()
+                .filter(item -> label.equals(String.valueOf(item)))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("no choice " + label)));
     }
 
     private List<String> styles() {

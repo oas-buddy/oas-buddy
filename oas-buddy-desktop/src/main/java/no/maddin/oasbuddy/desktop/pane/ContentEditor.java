@@ -37,6 +37,9 @@ final class ContentEditor {
             "application/json", "application/xml", "application/x-www-form-urlencoded",
             "multipart/form-data", "text/plain", "application/octet-stream", "*/*");
 
+    static final String SCHEMA_CLASS = "media-type-schema";
+    static final String ITEM_SCHEMA_CLASS = "media-type-item-schema";
+
     private ContentEditor() {
     }
 
@@ -120,7 +123,12 @@ final class ContentEditor {
             grid.addRow(row++, new Label(FormFields.DESCRIPTION), FormFields.boundTextField(media.getDescription(),
                     "what this representation is", "media-type-description", media::setDescription));
         }
-        grid.addRow(row++, new Label("Schema"), schemaPicker(media, schemaNames));
+        grid.addRow(row++, new Label("Schema"), schemaPicker(SCHEMA_CLASS, schemaNames, media.findSchema(),
+                media::getSchema, media::removeSchema));
+        if (FormFields.offers(catalog.version(), OasVersion.V3_2, media.findItemSchema() != null)) {
+            grid.addRow(row++, new Label("Item schema"), schemaPicker(ITEM_SCHEMA_CLASS, schemaNames,
+                    media.findItemSchema(), media::getItemSchema, media::removeItemSchema));
+        }
         grid.addRow(row++, new Label("Example"), exampleField(media));
         grid.addRow(row, new Label("Examples"), ExamplesEditor.build(media.getExamples(), () -> typeOf(media), catalog, confirmation, refresh));
 
@@ -141,20 +149,22 @@ final class ContentEditor {
     }
 
     /**
-     * The same one-choice picker a schema property has: a JSON type or {@code → Name}. Reads without
-     * creating, so a media type without a schema shows an empty picker rather than growing one.
+     * The same one-choice picker a schema property has: a JSON type or {@code → Name}. Used for the
+     * media type's {@code schema} and its 3.2 {@code itemSchema} (the schema each item of a stream
+     * such as {@code application/jsonl} follows). Starts from what is there without creating it, so a
+     * media type without one shows an empty picker rather than growing one; choosing nothing removes it.
      */
-    private static ComboBox<TypeChoice> schemaPicker(MediaType media, Supplier<List<String>> schemaNames) {
+    private static ComboBox<TypeChoice> schemaPicker(String styleClass, Supplier<List<String>> schemaNames,
+                                                     Schema existing, Supplier<Schema> create, Runnable remove) {
         ComboBox<TypeChoice> picker = new ComboBox<>();
-        picker.getStyleClass().add("media-type-schema");
+        picker.getStyleClass().add(styleClass);
         picker.getItems().addAll(TypeChoice.choices(SchemaPane.TYPES, schemaNames.get()));
-        Schema existing = media.findSchema();
         picker.setValue(existing == null ? null : TypeChoice.of(existing));
         picker.valueProperty().addListener((obs, was, now) -> {
             if (now == null) {
-                media.removeSchema();
+                remove.run();
             } else {
-                now.applyTo(media.getSchema());
+                now.applyTo(create.get());
             }
         });
         return picker;
@@ -169,8 +179,12 @@ final class ContentEditor {
         return field;
     }
 
-    private static String typeOf(MediaType media) {
+    /** The type example values are read as: the schema's, or the item schema's when there is no schema. */
+    static String typeOf(MediaType media) {
         Schema schema = media.findSchema();
+        if (schema == null) {
+            schema = media.findItemSchema();
+        }
         return schema == null ? null : schema.getType();
     }
 }
