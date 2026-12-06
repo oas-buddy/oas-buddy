@@ -20,8 +20,7 @@ import java.util.Optional;
  *
  * <p>A document declaring a version with no schema here is reported as such and validated as 3.0,
  * the version the editor treats it as, without the 3.0 schema's own complaint about the
- * {@code openapi} value. Swagger 2.0 is import-only and gets the {@link Check}s alone; it is going
- * away in OAS Buddy 3 (#115).
+ * {@code openapi} value. A Swagger 2.0 document gets one message saying it is not supported.
  */
 public final class OasValidator {
 
@@ -61,12 +60,12 @@ public final class OasValidator {
             return new ValidationResult(List.of(new ValidationMessage(ValidationSeverity.ERROR,
                     "The document is not an OpenAPI description: it must be a YAML or JSON object")));
         }
-        Optional<OasVersion> declared = OasVersion.detect(root);
-        OasVersion version = declared.orElse(OasVersion.V3_0);
-        List<ValidationMessage> messages = new ArrayList<>();
-        if (declared.orElse(null) != OasVersion.V2_0) {
-            messages.addAll(schemaMessages(root));
+        if (OasVersion.isSwagger20(root)) {
+            return new ValidationResult(List.of(
+                    new ValidationMessage(ValidationSeverity.ERROR, OasVersion.SWAGGER_20_NOT_SUPPORTED)));
         }
+        OasVersion version = OasVersion.detect(root).orElse(OasVersion.V3_0);
+        List<ValidationMessage> messages = new ArrayList<>(schemaMessages(root));
         CHECKS.forEach(check -> messages.addAll(check.check(root, version)));
         return new ValidationResult(messages);
     }

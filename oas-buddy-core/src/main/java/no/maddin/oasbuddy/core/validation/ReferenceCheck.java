@@ -25,9 +25,6 @@ import java.util.Map;
  * {@code example}, {@code default} and {@code enum} hold data rather than OAS objects, as does an
  * Example object's {@code value}, so a {@code $ref} key inside them is not a reference and is
  * skipped — the same distinction {@code ConstraintCheck} draws.
- *
- * <p>In Swagger 2.0 a response's {@code examples} maps media types straight to example data, so the
- * whole of it is data.
  */
 final class ReferenceCheck {
 
@@ -40,11 +37,11 @@ final class ReferenceCheck {
 
     static List<ValidationMessage> check(JsonNode root, OasVersion version) {
         List<ValidationMessage> messages = new ArrayList<>();
-        walk(root, root, version, new ArrayList<>(), messages);
+        walk(root, root, new ArrayList<>(), messages);
         return messages;
     }
 
-    private static void walk(JsonNode root, JsonNode node, OasVersion version, List<String> location,
+    private static void walk(JsonNode root, JsonNode node, List<String> location,
                              List<ValidationMessage> messages) {
         if (node instanceof ObjectNode object) {
             JsonNode ref = object.get(REF);
@@ -53,27 +50,24 @@ final class ReferenceCheck {
                 return;
             }
             for (Map.Entry<String, JsonNode> field : object.properties()) {
-                if (isData(field.getKey(), version, location)) {
+                if (isData(field.getKey(), location)) {
                     continue;
                 }
                 location.add(field.getKey());
-                walk(root, field.getValue(), version, location, messages);
+                walk(root, field.getValue(), location, messages);
                 location.removeLast();
             }
         } else if (node instanceof ArrayNode array) {
             for (int i = 0; i < array.size(); i++) {
                 location.add("[" + i + "]");
-                walk(root, array.get(i), version, location, messages);
+                walk(root, array.get(i), location, messages);
                 location.removeLast();
             }
         }
     }
 
     /** An Example object's {@code value} sits two levels below an {@code examples} map. */
-    private static boolean isData(String field, OasVersion version, List<String> location) {
-        if (version == OasVersion.V2_0) {
-            return Check.DATA_FIELDS.contains(field) || EXAMPLES.equals(field);
-        }
+    private static boolean isData(String field, List<String> location) {
         return Check.DATA_FIELDS.contains(field)
                 || "value".equals(field) && location.size() >= 2
                         && EXAMPLES.equals(location.get(location.size() - 2));

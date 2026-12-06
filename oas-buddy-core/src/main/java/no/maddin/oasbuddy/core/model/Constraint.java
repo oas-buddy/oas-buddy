@@ -18,8 +18,7 @@ import java.util.stream.Stream;
  * and {@code validation.ConstraintCheck} checks values against the same kinds.
  *
  * <p>The kind can depend on the version. {@code exclusiveMinimum}/{@code exclusiveMaximum} are
- * booleans modifying {@code minimum}/{@code maximum} in Swagger 2.0 and OAS 3.0, which follow JSON
- * Schema draft 4; in OAS 3.1 (JSON Schema 2020-12) they are numbers, bounds of their own.
+ * booleans modifying {@code minimum}/{@code maximum} in OAS 3.0, which follows JSON Schema draft 4; in OAS 3.1 (JSON Schema 2020-12) they are numbers, bounds of their own.
  */
 public enum Constraint {
     MINIMUM("minimum", "Minimum", Kind.NUMBER, Group.NUMERIC),

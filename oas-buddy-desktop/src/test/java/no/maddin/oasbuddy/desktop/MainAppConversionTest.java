@@ -4,11 +4,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
-import javafx.scene.control.TreeView;
 import javafx.stage.Stage;
 import no.maddin.oasbuddy.core.document.OasDocument;
 import no.maddin.oasbuddy.core.document.OasVersion;
-import no.maddin.oasbuddy.desktop.pane.ImportOnlyPane;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.testfx.framework.junit5.ApplicationTest;
@@ -58,14 +56,11 @@ class MainAppConversionTest extends ApplicationTest {
     }
 
     @Test
-    void convertToOffersEveryOtherVersionButNever20() throws IOException {
+    void convertToOffersEveryOtherVersion() {
         assertEquals(List.of("OpenAPI 3.1"), convertTargets());
 
         interact(() -> app.newDocument(OasVersion.V3_1));
         assertEquals(List.of("OpenAPI 3.0"), convertTargets());
-
-        openFile("legacy.yaml", "swagger: '2.0'\ninfo: {title: Legacy, version: '1'}\npaths: {}\n");
-        assertEquals(List.of("OpenAPI 3.0", "OpenAPI 3.1"), convertTargets());
     }
 
     @Test
@@ -116,30 +111,6 @@ class MainAppConversionTest extends ApplicationTest {
     }
 
     @Test
-    void aSwagger20FileConvertsFromItsPageAndBecomesSavable() throws IOException {
-        openFile("legacy.yaml", """
-                swagger: '2.0'
-                info: {title: Legacy, version: '1'}
-                host: api.example.com
-                paths:
-                  /pets:
-                    get:
-                      responses:
-                        '200': {description: ok}
-                """);
-        answer(true);
-
-        interact(() -> lookup("#" + ImportOnlyPane.ID + "-convert-to-V3_1").queryButton().fire());
-
-        assertEquals(Optional.of(OasVersion.V3_1), app.getDocument().getVersion());
-        assertFalse(fileItem("Save").isDisable());
-        assertFalse(fileItem("Save As...").isDisable());
-        TreeView<Object> outline = lookup(".tree-view").query();
-        assertEquals("Info", String.valueOf(outline.getRoot().getChildren().getFirst().getValue()));
-        assertEquals("Untitled (OpenAPI 3.1) — OAS Buddy", stage.getTitle());
-    }
-
-    @Test
     void saveAsProposesASiblingNamedForTheVersion() {
         assertEquals(Path.of("/work/legacy-3.0.yaml"),
                 MainApp.suggestedFile(Path.of("/work/legacy.yaml"), OasVersion.V3_0));
@@ -176,13 +147,6 @@ class MainAppConversionTest extends ApplicationTest {
                 .filter(item -> "Convert to".equals(item.getText()))
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("no Convert to submenu"));
-    }
-
-    private MenuItem fileItem(String text) {
-        return menu("File").getItems().stream()
-                .filter(item -> text.equals(item.getText()))
-                .findFirst()
-                .orElseThrow(() -> new AssertionError("no " + text + " item"));
     }
 
     private Menu menu(String text) {

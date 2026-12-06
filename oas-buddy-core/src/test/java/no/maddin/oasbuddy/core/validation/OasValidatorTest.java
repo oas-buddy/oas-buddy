@@ -1,5 +1,6 @@
 package no.maddin.oasbuddy.core.validation;
 
+import no.maddin.oasbuddy.core.document.OasVersion;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -78,109 +79,25 @@ class OasValidatorTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"petstore-2.0.yaml", "petstore-2.0.json", "petstore-3.1.yaml", "petstore-3.1.json"})
-    void validSwagger20AndOas31FixturesHaveNoErrors(String fixture) throws IOException {
+    @ValueSource(strings = {"petstore-3.1.yaml", "petstore-3.1.json"})
+    void validOas31FixturesHaveNoErrors(String fixture) throws IOException {
         ValidationResult result = validator.validate(readFixture(fixture));
         assertTrue(result.isValid(), () -> "Unexpected messages: " + result.messages());
         assertTrue(result.messages().isEmpty(), () -> "Unexpected messages: " + result.messages());
     }
 
-    /** Validated as what it is, not as a 3.0 document that forgot its openapi key. */
-    @Test
-    void aSwagger20DocumentIsNotReportedAsMissingTheOpenapiKey() throws IOException {
-        List<String> text = messages(validator.validate(readFixture("petstore-2.0.yaml")));
+    /**
+     * OAS Buddy 3 does not support Swagger 2.0: one message says so and points at OAS Buddy 2.x,
+     * rather than a list of everything a 3.0 schema finds wrong with a 2.0 document.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"petstore-2.0.yaml", "petstore-2.0.json"})
+    void aSwagger20DocumentIsReportedAsUnsupportedAndNothingElse(String fixture) throws IOException {
+        ValidationResult result = validator.validate(readFixture(fixture));
 
-        assertTrue(text.stream().noneMatch(message -> message.contains("openapi")), text::toString);
-    }
-
-    /** Swagger 2.0 is import-only and not schema-validated: only the editor's own checks run. */
-    @Test
-    void aSwagger20DocumentGetsTheEditorsChecksOnly() {
-        List<String> text = messages(validator.validate("""
-                swagger: '2.0'
-                info: {title: T, version: '1'}
-                paths:
-                  /a:
-                    get: {}
-                """));
-
-        assertEquals(List.of(), text);
-    }
-
-    /** Every dangling reference in a 2.0 document comes from ReferenceCheck, exactly once. */
-    @Test
-    void danglingSwagger20ReferencesAreEachReportedOnce() {
-        List<String> text = messages(validator.validate("""
-                swagger: '2.0'
-                info: {title: T, version: '1'}
-                paths:
-                  /a:
-                    get:
-                      parameters:
-                        - $ref: '#/parameters/Missing'
-                      responses:
-                        '200':
-                          description: ok
-                          schema: {$ref: '#/definitions/Gone'}
-                """));
-
-        assertEquals(2, text.size(), text::toString);
-        assertTrue(text.stream().anyMatch(message -> message.contains("#/parameters/Missing")), text::toString);
-        assertTrue(text.stream().anyMatch(message -> message.contains("#/definitions/Gone")), text::toString);
-    }
-
-    /** In 2.0 a response's examples map media types to raw data: a $ref in there is not a reference. */
-    @Test
-    void swagger20ResponseExamplesAreData() {
-        ValidationResult result = validator.validate("""
-                swagger: '2.0'
-                info: {title: T, version: '1'}
-                paths:
-                  /a:
-                    get:
-                      responses:
-                        '200':
-                          description: ok
-                          examples:
-                            application/json: {$ref: '#/nowhere'}
-                """);
-
-        assertTrue(result.messages().isEmpty(), () -> "Unexpected messages: " + result.messages());
-    }
-
-    /** 2.0 keeps its reusable schemas under definitions, so constraints are checked there. */
-    @Test
-    void constraintsInSwagger20DefinitionsAreChecked() {
-        List<String> text = messages(validator.validate("""
-                swagger: '2.0'
-                info: {title: T, version: '1'}
-                paths: {}
-                definitions:
-                  Name:
-                    type: object
-                    properties:
-                      schema: {type: string, minLength: 5, maxLength: 1}
-                """));
-
-        assertEquals(List.of("definitions.Name.properties.schema: minLength (5) is greater than maxLength (1),"
-                + " so no value can satisfy it"), text);
-    }
-
-    @Test
-    void undefinedTagsInASwagger20DocumentAreWarnings() {
-        ValidationResult result = validator.validate("""
-                swagger: '2.0'
-                info: {title: T, version: '1'}
-                paths:
-                  /a:
-                    get:
-                      tags: [undeclared]
-                      responses: {'200': {description: ok}}
-                """);
-
-        assertTrue(result.isValid());
-        assertEquals(List.of(ValidationSeverity.WARNING),
-                result.messages().stream().map(ValidationMessage::severity).toList());
+        assertEquals(List.of(new ValidationMessage(ValidationSeverity.ERROR, OasVersion.SWAGGER_20_NOT_SUPPORTED)),
+                result.messages());
+        assertFalse(result.isValid());
     }
 
     @Test

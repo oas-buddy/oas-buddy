@@ -24,6 +24,10 @@ public final class DocumentReader {
         return read(content, format);
     }
 
+    /**
+     * @throws DocumentParseException       when the content is not YAML/JSON, or not an object
+     * @throws UnsupportedDocumentException for a Swagger 2.0 document, which OAS Buddy 3 does not open
+     */
     public static OasDocument read(String content, DocumentFormat format) {
         ObjectMapper mapper = mapperFor(format);
         try {
@@ -31,6 +35,9 @@ public final class DocumentReader {
             if (!(tree instanceof ObjectNode root)) {
                 throw new DocumentParseException(
                         "Top level of an OpenAPI document must be an object", null);
+            }
+            if (OasVersion.isSwagger20(root)) {
+                throw new UnsupportedDocumentException(OasVersion.SWAGGER_20_NOT_SUPPORTED);
             }
             return OasDocument.wrap(root, format);
         } catch (JsonProcessingException e) {

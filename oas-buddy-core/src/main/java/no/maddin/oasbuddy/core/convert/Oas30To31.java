@@ -56,7 +56,7 @@ public final class Oas30To31 implements ConversionStep {
     @Override
     public List<Conflict> apply(ObjectNode root) {
         List<Conflict> conflicts = new ArrayList<>();
-        SchemaWalker.walk(root, OasVersion.V3_0, (schema, location) -> {
+        SchemaWalker.walk(root, (schema, location) -> {
             Kept.restore(schema, SCHEMA_KEYWORDS_RESTORED);
             Kept.restoreIf(schema, EXCLUSIVE_MINIMUM, JsonNode::isNumber);
             Kept.restoreIf(schema, EXCLUSIVE_MAXIMUM, JsonNode::isNumber);

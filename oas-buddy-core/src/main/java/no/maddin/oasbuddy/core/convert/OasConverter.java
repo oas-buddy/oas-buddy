@@ -16,15 +16,12 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Converts a document to another OAS version by chaining {@link ConversionStep}s, e.g. 2.0 → 3.0 →
- * 3.1 when no single step goes from 2.0 to 3.1.
+ * Converts a document to another OAS version by chaining {@link ConversionStep}s along the shortest
+ * route, so a version added later (3.2) is reached from 3.0 through 3.1 without a step of its own.
  *
  * <p>The conversion works on a deep copy, so the original document is never touched — not even when
  * a step fails halfway. A deep copy keeps Jackson's insertion order, so every key a step leaves
  * alone stays where it was.
- *
- * <p>Swagger 2.0 is import-only: no step may convert <em>to</em> it, and the constructor refuses one
- * that claims to.
  */
 public final class OasConverter {
 
@@ -32,9 +29,6 @@ public final class OasConverter {
 
     public OasConverter(List<? extends ConversionStep> steps) {
         for (ConversionStep step : steps) {
-            if (step.to() == OasVersion.V2_0) {
-                throw new IllegalArgumentException("No conversion to Swagger 2.0 exists: " + describe(step));
-            }
             if (step.from() == step.to()) {
                 throw new IllegalArgumentException("A step must change the version: " + describe(step));
             }
@@ -48,7 +42,7 @@ public final class OasConverter {
 
     /** The converter with every step this editor ships. */
     public static OasConverter standard() {
-        return new OasConverter(List.of(new Swagger20To30(), new Oas30To31(), new Oas31To30()));
+        return new OasConverter(List.of(new Oas30To31(), new Oas31To30()));
     }
 
     /** The versions a document of version {@code from} can be converted to, not counting itself. */

@@ -66,8 +66,6 @@ class MainAppVersionTest extends ApplicationTest {
     void theTitleNamesTheFileAndWhatItDeclares() {
         assertEquals("api.yaml (OpenAPI 3.1) — OAS Buddy",
                 MainApp.windowTitle(Path.of("/tmp/api.yaml"), Optional.of(OasVersion.V3_1)));
-        assertEquals("legacy.json (Swagger 2.0) — OAS Buddy",
-                MainApp.windowTitle(Path.of("legacy.json"), Optional.of(OasVersion.V2_0)));
         assertEquals("odd.yaml (unknown OpenAPI version) — OAS Buddy",
                 MainApp.windowTitle(Path.of("odd.yaml"), Optional.empty()));
     }

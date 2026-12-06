@@ -1,5 +1,8 @@
 package no.maddin.oasbuddy.core.document;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -21,8 +24,6 @@ class OasVersionTest {
             "petstore.json,     JSON, V3_0",
             "petstore-3.1.yaml, YAML, V3_1",
             "petstore-3.1.json, JSON, V3_1",
-            "petstore-2.0.yaml, YAML, V2_0",
-            "petstore-2.0.json, JSON, V2_0",
     })
     void eachFixtureIsDetectedAsItsVersion(String fixture, DocumentFormat format, OasVersion expected)
             throws IOException {
@@ -36,7 +37,6 @@ class OasVersionTest {
             "openapi: 3.0.4,      V3_0",
             "openapi: 3.1.0,      V3_1",
             "openapi: 3.1.1,      V3_1",
-            "swagger: '2.0',      V2_0",
     })
     void theVersionKeyDecides(String yaml, OasVersion expected) {
         assertEquals(Optional.of(expected), detect(yaml));
@@ -47,7 +47,6 @@ class OasVersionTest {
     @CsvSource({
             "openapi: 3.0, V3_0",
             "openapi: 3.1, V3_1",
-            "swagger: 2.0, V2_0",
     })
     void aVersionWrittenAsANumberIsStillRecognized(String yaml, OasVersion expected) {
         assertEquals(Optional.of(expected), detect(yaml));
@@ -60,7 +59,6 @@ class OasVersionTest {
             "openapi: 2.0",
             "openapi: 3.10.0",
             "openapi: 3.0x",
-            "swagger: '1.2'",
             "openapi: {a: b}",
             "openapi: ~",
     })
@@ -78,20 +76,41 @@ class OasVersionTest {
         assertEquals(Optional.of(OasVersion.V3_1), v31.getVersion());
     }
 
-    /** Swagger 2.0 is import-only: there is no such thing as a new 2.0 document. */
-    @Test
-    void aNewSwagger20DocumentIsRefused() {
-        assertThrows(IllegalArgumentException.class,
-                () -> OasDocument.newDocument(DocumentFormat.YAML, OasVersion.V2_0));
+    /** OAS Buddy 3 does not open Swagger 2.0; the message points at OAS Buddy 2.x, which converts it. */
+    @ParameterizedTest
+    @CsvSource({
+            "petstore-2.0.yaml, YAML",
+            "petstore-2.0.json, JSON",
+    })
+    void aSwagger20DocumentIsRefusedOnRead(String fixture, DocumentFormat format) {
+        UnsupportedDocumentException refused =
+                assertThrows(UnsupportedDocumentException.class, () -> loadFixture(fixture, format));
+
+        assertEquals(OasVersion.SWAGGER_20_NOT_SUPPORTED, refused.getMessage());
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "swagger: '2.0'                | true",
+            "swagger: 2.0                  | true",
+            "swagger: '1.2'                | true",
+            "openapi: 3.0.3                | false",
+            "{swagger: '2.0', openapi: 3.0.3} | false",
+            "info: {title: t}              | false",
+    })
+    void anySwaggerKeyWithoutAnOpenapiKeyIsSwagger(String yaml, boolean expected) throws IOException {
+        JsonNode root = new ObjectMapper(new YAMLFactory()).readTree(yaml);
+
+        assertEquals(expected, OasVersion.isSwagger20(root));
     }
 
     /**
      * Detecting reads the version key as it is; an unquoted number is not rewritten as text (tree
-     * equality tells a number from a string, so it is enough — a 2.0 document cannot be written).
+     * equality tells a number from a string, so it is enough).
      */
     @ParameterizedTest
     @CsvSource({
-            "petstore-2.0.yaml, YAML",
+            "petstore-3.1.yaml, YAML",
             "petstore-3.1.json, JSON",
     })
     void detectingTheVersionNeverChangesTheDocument(String fixture, DocumentFormat format) throws IOException {
@@ -105,12 +124,12 @@ class OasVersionTest {
 
     @Test
     void anUnquotedVersionNumberIsLeftAsANumber() {
-        OasDocument document = DocumentReader.read("swagger: 2.0\ninfo: {title: t, version: '1'}\n",
+        OasDocument document = DocumentReader.read("openapi: 3.0\ninfo: {title: t, version: '1'}\n",
                 DocumentFormat.YAML);
 
         document.getVersion();
 
-        assertEquals(true, document.getRoot().get("swagger").isNumber());
+        assertEquals(true, document.getRoot().get("openapi").isNumber());
     }
 
     private static Optional<OasVersion> detect(String yaml) {

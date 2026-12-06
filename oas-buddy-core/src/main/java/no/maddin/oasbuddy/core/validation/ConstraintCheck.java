@@ -10,20 +10,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Checks schema validation keywords where a JSON Schema cannot: a {@code minLength} above its
- * {@code maxLength}, and every other range that admits no value. The editor lets the user enter
- * these — editing an invalid spec is always allowed — so this is where they get reported.
- *
- * <p>A value of the wrong kind (a string {@code minimum}, a negative {@code minItems}) is the OAS
- * schema's to report for 3.x, so it is checked here only for Swagger 2.0, which is not schema-validated.
+ * Reports ranges of schema validation keywords that admit no value — a {@code minLength} above its
+ * {@code maxLength}, a {@code minimum} above its {@code maximum} — which a JSON Schema cannot express.
+ * The editor lets the user enter these — editing an invalid spec is always allowed — so this is where
+ * they get reported. A value of the wrong kind (a string {@code minimum}, a negative {@code minItems})
+ * is the OAS schema's to report.
  *
  * <p>Schemas are found by {@link SchemaWalker}, by where OAS puts them rather than by looking for
  * the keywords anywhere: a property may well be <em>named</em> {@code minLength}, and that is not a
  * constraint.
  *
- * <p>What kind of value a keyword takes can depend on the version — {@code exclusiveMinimum} is a
- * boolean in 2.0 and 3.0 but a number in 3.1 — which {@link Constraint} states, so the version is
- * passed along to it.
+ * <p>Which keywords form a range depends on the version — the exclusive bounds are booleans in 3.0
+ * but numbers, bounds of their own, in 3.1 — which {@link Constraint#ranges} states.
  */
 final class ConstraintCheck {
 
@@ -33,13 +31,7 @@ final class ConstraintCheck {
     static List<ValidationMessage> check(JsonNode root, OasVersion version) {
         List<ValidationMessage> messages = new ArrayList<>();
         if (root instanceof ObjectNode document) {
-            SchemaWalker.walk(document, version, (schema, location) -> {
-                String rendered = render(location);
-                if (version == OasVersion.V2_0) {
-                    checkValues(schema, rendered, version, messages);
-                }
-                checkRanges(schema, rendered, version, messages);
-            });
+            SchemaWalker.walk(document, (schema, location) -> checkRanges(schema, render(location), version, messages));
         }
         return messages;
     }
@@ -56,17 +48,6 @@ final class ConstraintCheck {
         return text.toString();
     }
 
-    private static void checkValues(ObjectNode schema, String location, OasVersion version,
-                                    List<ValidationMessage> messages) {
-        for (Constraint constraint : Constraint.values()) {
-            JsonNode value = schema.get(constraint.key());
-            if (value != null && !constraint.accepts(value, version)) {
-                messages.add(error(join(location, constraint.key()) + " must be " + describe(constraint.kind(version))
-                        + ", but is " + value));
-            }
-        }
-    }
-
     private static void checkRanges(ObjectNode schema, String location, OasVersion version,
                                     List<ValidationMessage> messages) {
         for (List<Constraint> range : Constraint.ranges(version)) {
@@ -80,19 +61,6 @@ final class ConstraintCheck {
                         + upper.key() + " (" + high + "), so no value can satisfy it"));
             }
         }
-    }
-
-    private static String describe(Constraint.Kind kind) {
-        return switch (kind) {
-            case NUMBER -> "a number";
-            case COUNT -> "a non-negative integer";
-            case BOOLEAN -> "a boolean";
-            case TEXT -> "a string";
-        };
-    }
-
-    private static String join(String location, String key) {
-        return location.isEmpty() ? key : location + "." + key;
     }
 
     private static ValidationMessage error(String message) {

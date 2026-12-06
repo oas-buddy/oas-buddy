@@ -42,14 +42,8 @@ public final class OasDocument {
         return newDocument(format, OasVersion.V3_0);
     }
 
-    /**
-     * A new, minimal document of the given version. Swagger 2.0 is refused: it is only ever
-     * imported, never created or written.
-     */
+    /** A new, minimal document of the given version. */
     public static OasDocument newDocument(DocumentFormat format, OasVersion version) {
-        if (version == OasVersion.V2_0) {
-            throw new IllegalArgumentException("Swagger 2.0 documents can only be imported, not created");
-        }
         ObjectNode root = JsonNodeFactory.instance.objectNode();
         root.put(version.key(), version.newDocumentVersion());
         ObjectNode info = JsonNodes.objectChild(root, "info");

@@ -34,7 +34,6 @@ import no.maddin.oasbuddy.desktop.pane.ComponentCatalog;
 import no.maddin.oasbuddy.desktop.pane.ConversionDialog;
 import no.maddin.oasbuddy.desktop.pane.ExamplePane;
 import no.maddin.oasbuddy.desktop.pane.HeaderPane;
-import no.maddin.oasbuddy.desktop.pane.ImportOnlyPane;
 import no.maddin.oasbuddy.desktop.pane.LinkPane;
 import no.maddin.oasbuddy.desktop.pane.ParameterPane;
 import no.maddin.oasbuddy.desktop.pane.ResponsePane;
@@ -91,6 +90,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -151,14 +151,14 @@ public class MainApp extends Application {
      * finds the user's running browser over the session bus — even from under Xvfb.
      */
     private Consumer<String> linkOpener = url -> getHostServices().showDocument(url);
+    /** Shows an error (header, message); a modal dialog unless a test replaces it. */
+    private BiConsumer<String, String> errorDisplay = MainApp::errorDialog;
 
     private Stage stage;
     private OasDocument document;
     private Path currentFile;
 
     private TreeView<OutlineNode> outlineView;
-    private MenuItem saveItem;
-    private MenuItem saveAsItem;
     private Menu convertMenu;
     /**
      * Where Save As proposes to put a converted document: next to the file it came from, under a
@@ -254,10 +254,10 @@ public class MainApp extends Application {
         MenuItem open = new MenuItem("Open...");
         open.setOnAction(e -> openFile());
 
-        saveItem = new MenuItem("Save");
+        MenuItem saveItem = new MenuItem("Save");
         saveItem.setOnAction(e -> save());
 
-        saveAsItem = new MenuItem("Save As...");
+        MenuItem saveAsItem = new MenuItem("Save As...");
         saveAsItem.setOnAction(e -> saveAs());
 
         MenuItem settings = new MenuItem("Settings...");
@@ -357,15 +357,7 @@ public class MainApp extends Application {
         }
     }
 
-    /** A Swagger 2.0 document is import-only: it is never written, only converted. */
-    private boolean isImportOnly() {
-        return document.getVersion().orElse(null) == OasVersion.V2_0;
-    }
-
     private void save() {
-        if (isImportOnly()) {
-            return;
-        }
         if (currentFile == null) {
             saveAs();
             return;
@@ -381,9 +373,6 @@ public class MainApp extends Application {
      * extension to a name typed without one.
      */
     private void saveAs() {
-        if (isImportOnly()) {
-            return;
-        }
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Save OpenAPI document");
         var yamlFilter = new FileChooser.ExtensionFilter("YAML files", "*.yaml", "*.yml");
@@ -440,10 +429,6 @@ public class MainApp extends Application {
     void refreshOutline() {
         TreeItem<OutlineNode> root = new TreeItem<>(new OutlineNode(titleOrDefault(), null));
         root.setExpanded(true);
-        if (isImportOnly()) {
-            showImportOnly(root);
-            return;
-        }
 
         root.getChildren().add(new TreeItem<>(
                 new OutlineNode("Info", () -> InfoPane.build(document.getInfo(), document.getExternalDocs(),
@@ -514,19 +499,6 @@ public class MainApp extends Application {
 
         outlineView.setRoot(root);
         outlineView.setShowRoot(true);
-    }
-
-    /**
-     * A 2.0 document gets one outline node and no editor panes: the 3.x panes would offer what a 2.0
-     * file cannot hold. The node is selected, so its note shows straight away.
-     */
-    private void showImportOnly(TreeItem<OutlineNode> root) {
-        TreeItem<OutlineNode> note = new TreeItem<>(new OutlineNode(
-                OasVersion.V2_0.label() + " (read-only)", () -> ImportOnlyPane.build(document, this::convert)));
-        root.getChildren().add(note);
-        outlineView.setRoot(root);
-        outlineView.setShowRoot(true);
-        outlineView.getSelectionModel().select(note);
     }
 
     /** An expanded outline section: its list pane, then one child per entry. */
@@ -671,14 +643,9 @@ public class MainApp extends Application {
         return original.resolveSibling(base + "-" + version + extension);
     }
 
-    /**
-     * The title, whether the document may be saved — never an import-only one — and the versions it
-     * can be converted to.
-     */
+    /** The title and the versions the document can be converted to. */
     private void updateWindowState() {
         stage.setTitle(windowTitle(currentFile, document.getVersion()));
-        saveItem.setDisable(isImportOnly());
-        saveAsItem.setDisable(isImportOnly());
         convertMenu.getItems().clear();
         document.getVersion().map(converter::targets).orElse(Set.of()).forEach(target -> {
             MenuItem item = new MenuItem(target.label());
@@ -701,6 +668,10 @@ public class MainApp extends Application {
     }
 
     private void showError(String header, String message) {
+        errorDisplay.accept(header, message);
+    }
+
+    private static void errorDialog(String header, String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(APP_NAME);
         alert.setHeaderText(header);
@@ -747,6 +718,10 @@ public class MainApp extends Application {
 
     void setLinkOpener(Consumer<String> linkOpener) {
         this.linkOpener = linkOpener;
+    }
+
+    void setErrorDisplay(BiConsumer<String, String> errorDisplay) {
+        this.errorDisplay = errorDisplay;
     }
 
     private record OutlineNode(String label, Supplier<Node> paneSupplier) {

@@ -10,8 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Constraint problems, as the validation panel reports them: ranges that admit no value come from
- * {@code ConstraintCheck}; a value of the wrong kind from the OAS schema for 3.x, and from
- * {@code ConstraintCheck} for Swagger 2.0, which is not schema-validated.
+ * {@code ConstraintCheck}; a value of the wrong kind from the OAS schema.
  */
 class ConstraintCheckTest {
 
@@ -52,22 +51,6 @@ class ConstraintCheckTest {
                 "Expected a value of type number, but is '0' (at components → schemas → Age → minimum)",
                 "Expected a value of type boolean, but is 5 (at components → schemas → Age → exclusiveMinimum)",
                 "Must be at least 0, but is -1 (at components → schemas → Tags → minItems)"), messages);
-    }
-
-    /** Swagger 2.0 is not schema-validated, so the kind of a value is checked here instead. */
-    @Test
-    void valuesOfTheWrongKindAreReportedInSwagger20() {
-        List<String> messages = new OasValidator().validate("""
-                swagger: '2.0'
-                info: {title: T, version: '1'}
-                paths: {}
-                definitions:
-                  Age:
-                    type: integer
-                    minimum: "0"
-                """).messages().stream().map(ValidationMessage::message).toList();
-
-        assertEquals(List.of("definitions.Age.minimum must be a number, but is \"0\""), messages);
     }
 
     @Test

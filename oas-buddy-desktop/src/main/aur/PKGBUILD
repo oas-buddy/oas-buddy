@@ -10,7 +10,7 @@
 pkgname=oas-buddy-bin
 pkgver=0.0.0
 pkgrel=1
-pkgdesc="Structured editor for OpenAPI specifications (3.0 and 3.1, imports Swagger 2.0)"
+pkgdesc="Structured editor for OpenAPI specifications (3.0 and 3.1)"
 arch=('x86_64')
 url="https://github.com/oas-buddy/oas-buddy"
 license=('Apache-2.0')
