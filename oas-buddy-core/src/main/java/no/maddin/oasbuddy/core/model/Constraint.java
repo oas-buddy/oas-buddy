@@ -1,10 +1,11 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.StringNode;
 import no.maddin.oasbuddy.core.document.OasVersion;
 
 import java.util.Arrays;
@@ -71,8 +72,9 @@ public enum Constraint {
             List.of(MINIMUM, EXCLUSIVE_MAXIMUM),
             List.of(EXCLUSIVE_MINIMUM, MAXIMUM));
 
-    private static final ObjectMapper JSON = new ObjectMapper()
-            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+    private static final ObjectMapper JSON = JsonMapper.builder()
+            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+            .build();
 
     private final String key;
     private final String label;
@@ -129,9 +131,9 @@ public enum Constraint {
     public boolean accepts(JsonNode value, OasVersion version) {
         return switch (kind(version)) {
             case NUMBER -> value.isNumber();
-            case COUNT -> value.isIntegralNumber() && value.asLong() >= 0;
+            case COUNT -> value.isIntegralNumber() && value.bigIntegerValue().signum() >= 0;
             case BOOLEAN -> value.isBoolean();
-            case TEXT -> value.isTextual();
+            case TEXT -> value.isString();
         };
     }
 
@@ -151,7 +153,7 @@ public enum Constraint {
         }
         Kind expected = kind(version);
         if (expected == Kind.TEXT) {
-            return TextNode.valueOf(text);
+            return StringNode.valueOf(text);
         }
         try {
             JsonNode value = JSON.readTree(text.strip());
@@ -159,7 +161,7 @@ public enum Constraint {
             if (writable) {
                 return value;
             }
-        } catch (JsonProcessingException _) {
+        } catch (JacksonException _) {
             // Falls through to the rejection below.
         }
         throw new IllegalArgumentException("\"" + text + "\" is not a valid " + key);

@@ -1,6 +1,6 @@
 package no.maddin.oasbuddy.core.document;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -121,7 +121,7 @@ class DocumentWriterTest {
 
         JsonNode version = DocumentReader.read(written, DocumentFormat.YAML)
                 .getRoot().get("info").get("version");
-        assertTrue(version.isTextual(), "version came back as " + version.getNodeType() + ": " + written);
-        assertEquals("3.0", version.asText());
+        assertTrue(version.isString(), "version came back as " + version.getNodeType() + ": " + written);
+        assertEquals("3.0", version.asString(""));
     }
 }

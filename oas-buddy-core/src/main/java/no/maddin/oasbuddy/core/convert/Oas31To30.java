@@ -1,9 +1,9 @@
 package no.maddin.oasbuddy.core.convert;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.BooleanNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.BooleanNode;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.JsonNodes;
 import no.maddin.oasbuddy.core.document.OasVersion;
 import no.maddin.oasbuddy.core.document.SchemaWalker;
@@ -104,7 +104,7 @@ public final class Oas31To30 implements ConversionStep {
         }
         for (String name : JsonNodes.fieldNames(schemes)) {
             JsonNode scheme = schemes.get(name);
-            if (scheme instanceof ObjectNode && MUTUAL_TLS.equals(scheme.path(TYPE).asText())) {
+            if (scheme instanceof ObjectNode && MUTUAL_TLS.equals(scheme.path(TYPE).asString(""))) {
                 String kept = Kept.name(SECURITY_SCHEMES);
                 JsonNodes.objectChild(components, kept).set(name, schemes.remove(name));
                 conflicts.add(Conflict.at(List.of("components", SECURITY_SCHEMES, name),
@@ -122,7 +122,7 @@ public final class Oas31To30 implements ConversionStep {
         List<JsonNode> real = new ArrayList<>();
         boolean nullable = false;
         for (JsonNode type : types) {
-            if (NULL.equals(type.asText())) {
+            if (NULL.equals(type.asString(""))) {
                 nullable = true;
             } else {
                 real.add(type);

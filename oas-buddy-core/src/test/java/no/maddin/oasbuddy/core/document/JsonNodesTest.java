@@ -1,7 +1,7 @@
 package no.maddin.oasbuddy.core.document;
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -46,8 +46,8 @@ class JsonNodesTest {
         boolean renamed = JsonNodes.renameField(node, "a", "b");
 
         assertFalse(renamed);
-        assertEquals("A", node.get("a").asText());
-        assertEquals("B", node.get("b").asText());
+        assertEquals("A", node.get("a").asString(""));
+        assertEquals("B", node.get("b").asString(""));
         assertEquals(List.of("a", "b"), fieldNames(node));
     }
 
@@ -79,7 +79,7 @@ class JsonNodesTest {
     void fieldNamesOfAnythingThatIsNotAnObjectIsEmpty() {
         assertEquals(List.of(), JsonNodes.fieldNames(null));
         assertEquals(List.of(), JsonNodes.fieldNames(JsonNodeFactory.instance.arrayNode()));
-        assertEquals(List.of(), JsonNodes.fieldNames(JsonNodeFactory.instance.textNode("x")));
+        assertEquals(List.of(), JsonNodes.fieldNames(JsonNodeFactory.instance.stringNode("x")));
         assertEquals(List.of(), JsonNodes.fieldNames(JsonNodeFactory.instance.nullNode()));
     }
 
@@ -110,7 +110,7 @@ class JsonNodesTest {
 
         assertSame(node, JsonNodes.wrap(node, n -> n));
         assertNull(JsonNodes.wrap(null, n -> n));
-        assertNull(JsonNodes.wrap(JsonNodeFactory.instance.textNode("x"), n -> n));
+        assertNull(JsonNodes.wrap(JsonNodeFactory.instance.stringNode("x"), n -> n));
     }
 
     @Test
@@ -127,7 +127,7 @@ class JsonNodesTest {
     void setAfterMovesAnExistingFieldAndAppendsWhenTheNeighbourIsAbsent() {
         ObjectNode node = objectOf("a", "b", "c");
 
-        JsonNodes.setAfter(node, "a", "c", JsonNodeFactory.instance.textNode("moved"));
+        JsonNodes.setAfter(node, "a", "c", JsonNodeFactory.instance.stringNode("moved"));
         assertFieldOrder(node, "a", "c", "b");
 
         JsonNodes.setAfter(node, "missing", "z", JsonNodeFactory.instance.nullNode());
@@ -140,7 +140,7 @@ class JsonNodesTest {
 
     private static List<String> fieldNames(ObjectNode node) {
         List<String> names = new ArrayList<>();
-        node.fieldNames().forEachRemaining(names::add);
+        node.propertyNames().forEach(names::add);
         return names;
     }
 

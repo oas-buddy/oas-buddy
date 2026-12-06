@@ -1,7 +1,7 @@
 package no.maddin.oasbuddy.core.document;
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.model.Components;
 import no.maddin.oasbuddy.core.model.ExternalDocs;
 import no.maddin.oasbuddy.core.model.Info;
@@ -99,7 +99,7 @@ public final class OasDocument {
         } else if (root.has(SELF)) {
             root.put(SELF, self);
         } else {
-            JsonNodes.setAfter(root, "openapi", SELF, root.textNode(self));
+            JsonNodes.setAfter(root, "openapi", SELF, root.stringNode(self));
         }
     }
 

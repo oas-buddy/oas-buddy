@@ -1,10 +1,10 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.IntNode;
-import com.fasterxml.jackson.databind.node.NullNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.IntNode;
+import tools.jackson.databind.node.NullNode;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.StringNode;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.DocumentReader;
 import no.maddin.oasbuddy.core.document.DocumentWriter;
@@ -71,8 +71,8 @@ class Oas31FacadeTest {
 
         assertEquals("Pets, in 3.1", info.getSummary());
         assertEquals("Apache-2.0", info.getLicense().getIdentifier());
-        assertEquals(new TextNode("dog"), kind.getConst());
-        assertEquals(List.of(new TextNode("dog"), new IntNode(42)), kind.getExamples());
+        assertEquals(new StringNode("dog"), kind.getConst());
+        assertEquals(List.of(new StringNode("dog"), new IntNode(42)), kind.getExamples());
         assertEquals(List.of("newPet", "odd"), document.getWebhooks().names());
         assertEquals("A pet was added",
                 document.getWebhooks().get("newPet").getOperations().get(HttpMethod.POST).getSummary());
@@ -116,7 +116,7 @@ class Oas31FacadeTest {
 
         license.setIdentifier("MIT");
         license.setName("MIT");
-        assertEquals("MIT", ((ObjectNode) document.getRoot().get("info")).get("license").get("identifier").asText());
+        assertEquals("MIT", ((ObjectNode) document.getRoot().get("info")).get("license").get("identifier").asString(""));
 
         license.setIdentifier(null);
         license.setName("");
@@ -136,7 +136,7 @@ class Oas31FacadeTest {
         assertFalse(contact.isEditable());
         assertNull(contact.getName());
         contact.setName("Support");
-        assertEquals(new TextNode("support"), document.getRoot().get("info").get("contact"));
+        assertEquals(new StringNode("support"), document.getRoot().get("info").get("contact"));
     }
 
     @Test
@@ -160,7 +160,7 @@ class Oas31FacadeTest {
         pet.setConst(null);
         assertFalse(node.has("const"));
 
-        pet.setExamples(List.of(new IntNode(1), new TextNode("two")));
+        pet.setExamples(List.of(new IntNode(1), new StringNode("two")));
         assertEquals(List.of("type", "examples"), JsonNodes.fieldNames(node));
         pet.setExamples(List.of());
         assertFalse(node.has("examples"), "an empty list removes the key rather than leaving []");

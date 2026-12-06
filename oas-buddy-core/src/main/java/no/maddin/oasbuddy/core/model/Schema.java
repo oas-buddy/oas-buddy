@@ -1,9 +1,9 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.StringNode;
 import no.maddin.oasbuddy.core.document.JsonNodes;
 import no.maddin.oasbuddy.core.document.OasVersion;
 
@@ -92,9 +92,9 @@ public final class Schema {
         JsonNode type = node.get(TYPE);
         List<String> types = new ArrayList<>();
         if (type instanceof ArrayNode array) {
-            array.forEach(element -> types.add(element.asText()));
+            array.forEach(element -> types.add(element.asString("")));
         } else if (type != null && !type.isNull()) {
-            types.add(type.asText());
+            types.add(type.asString(""));
         }
         return types;
     }
@@ -109,7 +109,7 @@ public final class Schema {
             ArrayNode replaced = node.arrayNode();
             boolean written = false;
             for (JsonNode element : types) {
-                if (NULL.equals(element.asText())) {
+                if (NULL.equals(element.asString(""))) {
                     replaced.add(element);
                 } else if (!written) {
                     replaced.add(type);
@@ -256,7 +256,7 @@ public final class Schema {
             return;
         }
         for (int i = types.size() - 1; i >= 0; i--) {
-            if (NULL.equals(types.get(i).asText())) {
+            if (NULL.equals(types.get(i).asString(""))) {
                 types.remove(i);
             }
         }
@@ -269,7 +269,7 @@ public final class Schema {
 
     private static boolean contains(ArrayNode array, String text) {
         for (JsonNode element : array) {
-            if (text.equals(element.asText())) {
+            if (text.equals(element.asString(""))) {
                 return true;
             }
         }
@@ -331,7 +331,7 @@ public final class Schema {
         var existing = node.get(REQUIRED);
         if (existing instanceof ArrayNode arrayNode) {
             for (var element : arrayNode) {
-                required.add(element.asText());
+                required.add(element.asString(""));
             }
         }
         return required;
@@ -384,8 +384,8 @@ public final class Schema {
         }
         if (node.get(REQUIRED) instanceof ArrayNode required) {
             for (int i = 0; i < required.size(); i++) {
-                if (from.equals(required.get(i).asText())) {
-                    required.set(i, TextNode.valueOf(to));
+                if (from.equals(required.get(i).asString(""))) {
+                    required.set(i, StringNode.valueOf(to));
                 }
             }
         }
@@ -408,7 +408,7 @@ public final class Schema {
      */
     public Boolean getAdditionalPropertiesAllowed() {
         var value = node.get(ADDITIONAL_PROPERTIES);
-        return value != null && value.isBoolean() ? value.asBoolean() : null;
+        return value != null && value.isBoolean() ? value.asBoolean(false) : null;
     }
 
     /** Sets the boolean form, replacing a schema form; {@code null} removes the key. */

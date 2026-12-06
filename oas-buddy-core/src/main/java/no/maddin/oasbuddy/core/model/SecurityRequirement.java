@@ -1,7 +1,7 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.JsonNodes;
 
 import java.util.ArrayList;
@@ -39,7 +39,7 @@ public final class SecurityRequirement {
         List<String> scopes = new ArrayList<>();
         if (node.get(schemeName) instanceof ArrayNode array) {
             for (var element : array) {
-                scopes.add(element.asText());
+                scopes.add(element.asString(""));
             }
         }
         return scopes;

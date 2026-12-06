@@ -1,8 +1,8 @@
 package no.maddin.oasbuddy.core.convert;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.JsonNodes;
 import no.maddin.oasbuddy.core.document.OasVersion;
 import no.maddin.oasbuddy.core.document.SchemaWalker;
@@ -107,8 +107,8 @@ public final class Oas30To31 implements ConversionStep {
             return;
         }
         JsonNode type = schema.get(TYPE);
-        if (type != null && type.isTextual()) {
-            schema.set(TYPE, schema.arrayNode().add(type.textValue()).add(NULL));
+        if (type != null && type.isString()) {
+            schema.set(TYPE, schema.arrayNode().add(type.stringValue(null)).add(NULL));
             schema.remove(NULLABLE);
         } else if (type instanceof ArrayNode types) {
             if (!contains(types, NULL)) {
@@ -147,7 +147,7 @@ public final class Oas30To31 implements ConversionStep {
 
     private static boolean contains(ArrayNode array, String text) {
         for (JsonNode element : array) {
-            if (text.equals(element.asText())) {
+            if (text.equals(element.asString(""))) {
                 return true;
             }
         }

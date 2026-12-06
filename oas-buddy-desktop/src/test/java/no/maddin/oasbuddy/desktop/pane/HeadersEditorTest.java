@@ -141,7 +141,7 @@ class HeadersEditorTest extends ApplicationTest {
 
     @Test
     void aHeaderThatIsNotAnObjectIsShownAndCanBeRemovedButNotEdited() {
-        ((com.fasterxml.jackson.databind.node.ObjectNode) document.getRoot().get("paths").get("/pets").get("get")
+        ((tools.jackson.databind.node.ObjectNode) document.getRoot().get("paths").get("/pets").get("get")
                 .get("responses").get("200")).putObject("headers").put("X-Odd", "~");
         showOperation();
 

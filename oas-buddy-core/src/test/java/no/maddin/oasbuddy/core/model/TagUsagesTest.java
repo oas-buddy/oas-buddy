@@ -56,7 +56,7 @@ class TagUsagesTest {
     @Test
     void aPathThatIsNotAnObjectIsSkipped() {
         OasDocument document = load();
-        ((com.fasterxml.jackson.databind.node.ObjectNode) document.getRoot().get("paths")).putNull("/odd");
+        ((tools.jackson.databind.node.ObjectNode) document.getRoot().get("paths")).putNull("/odd");
 
         assertEquals(List.of("GET /pets", "POST /pets"), TagUsages.find(document, "pets"));
     }

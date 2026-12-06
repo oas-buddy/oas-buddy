@@ -1,6 +1,6 @@
 package no.maddin.oasbuddy.core.validation;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import io.openapiprocessor.jsonschema.schema.SchemaVersion;
 
 import java.net.URI;
@@ -49,10 +49,10 @@ enum OasSchema {
     /** The schema for the {@code openapi} version a document declares, empty for any other. */
     static Optional<OasSchema> declaredBy(JsonNode root) {
         JsonNode declared = root.path("openapi");
-        if (!declared.isTextual() && !declared.isNumber()) {
+        if (!declared.isString() && !declared.isNumber()) {
             return Optional.empty();
         }
-        String text = declared.asText();
+        String text = declared.asString("");
         for (OasSchema schema : values()) {
             if (text.equals(schema.version) || text.startsWith(schema.version + ".")) {
                 return Optional.of(schema);

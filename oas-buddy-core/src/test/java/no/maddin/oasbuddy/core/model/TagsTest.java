@@ -33,8 +33,8 @@ class TagsTest {
 
         document.getTags().add("pets").setDescription("Everything about pets");
 
-        assertEquals("Everything about pets", document.getRoot().get("tags").get(0).get("description").asText());
-        assertEquals("pets", document.getRoot().get("tags").get(0).get("name").asText());
+        assertEquals("Everything about pets", document.getRoot().get("tags").get(0).get("description").asString(""));
+        assertEquals("pets", document.getRoot().get("tags").get(0).get("name").asString(""));
     }
 
     @Test

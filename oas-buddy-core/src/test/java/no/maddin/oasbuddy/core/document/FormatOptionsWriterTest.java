@@ -1,6 +1,6 @@
 package no.maddin.oasbuddy.core.document;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -188,7 +188,7 @@ class FormatOptionsWriterTest {
     }
 
     private static void collect(JsonNode node, String path, List<String> order) {
-        node.fieldNames().forEachRemaining(name -> {
+        node.propertyNames().forEach(name -> {
             order.add(path + "/" + name);
             collect(node.get(name), path + "/" + name, order);
         });

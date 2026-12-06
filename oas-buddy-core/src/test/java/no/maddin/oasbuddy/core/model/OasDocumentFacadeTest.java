@@ -56,24 +56,24 @@ class OasDocumentFacadeTest {
         OasDocument document = OasDocument.newDocument(DocumentFormat.YAML);
 
         document.getInfo().setTitle("My API");
-        assertEquals("My API", document.getRoot().get("info").get("title").asText());
+        assertEquals("My API", document.getRoot().get("info").get("title").asString(""));
 
         Server server = document.getServers().add("https://example.com");
         server.setDescription("Example server");
-        assertEquals("https://example.com", document.getRoot().get("servers").get(0).get("url").asText());
+        assertEquals("https://example.com", document.getRoot().get("servers").get(0).get("url").asString(""));
 
         PathItem pathItem = document.getPaths().addPath("/widgets");
         Operation operation = pathItem.addOperation(HttpMethod.GET);
         operation.setOperationId("listWidgets");
         assertEquals("listWidgets",
-                document.getRoot().get("paths").get("/widgets").get("get").get("operationId").asText());
+                document.getRoot().get("paths").get("/widgets").get("get").get("operationId").asString(""));
 
         Schema schema = document.getComponents().getSchemas().addSchema("Widget");
         schema.setType("object");
         schema.addProperty("name").setType("string");
         assertEquals("string",
                 document.getRoot().get("components").get("schemas").get("Widget")
-                        .get("properties").get("name").get("type").asText());
+                        .get("properties").get("name").get("type").asString(""));
     }
 
     private static OasDocument loadFixture(String name) throws IOException {

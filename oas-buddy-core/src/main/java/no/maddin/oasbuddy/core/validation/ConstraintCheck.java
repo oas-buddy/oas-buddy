@@ -1,7 +1,7 @@
 package no.maddin.oasbuddy.core.validation;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.OasVersion;
 import no.maddin.oasbuddy.core.document.SchemaWalker;
 import no.maddin.oasbuddy.core.model.Constraint;

@@ -1,7 +1,7 @@
 package no.maddin.oasbuddy.core.convert;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.DocumentReader;
 import no.maddin.oasbuddy.core.document.DocumentWriter;
@@ -73,7 +73,7 @@ class Oas30To31Test {
         assertEquals(format, result.converted().getFormat());
         assertEquals("3.1.0", result.converted().getOpenApiVersion());
 
-        ObjectNode expected = before.deepCopy();
+        ObjectNode expected = (ObjectNode) before.deepCopy();
         expected.put("openapi", "3.1.0");
         assertEquals(inOrder(OasDocument.wrap(expected, format)), inOrder(result.converted()));
 

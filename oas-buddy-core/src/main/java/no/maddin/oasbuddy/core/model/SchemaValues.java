@@ -1,10 +1,11 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.StringNode;
 
 /**
  * Turns what a user typed into a value for {@code enum}, {@code default} or {@code example}, and
@@ -19,8 +20,9 @@ import com.fasterxml.jackson.databind.node.TextNode;
  */
 public final class SchemaValues {
 
-    private static final ObjectMapper JSON = new ObjectMapper()
-            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+    private static final ObjectMapper JSON = JsonMapper.builder()
+            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+            .build();
 
     private SchemaValues() {
     }
@@ -31,10 +33,10 @@ public final class SchemaValues {
             return null;
         }
         if ("string".equals(type)) {
-            return TextNode.valueOf(text);
+            return StringNode.valueOf(text);
         }
         JsonNode parsed = readJson(text.strip());
-        return parsed != null && fits(parsed, type) ? parsed : TextNode.valueOf(text);
+        return parsed != null && fits(parsed, type) ? parsed : StringNode.valueOf(text);
     }
 
     /** How a value is shown for editing: a string as itself, anything else as JSON. */
@@ -42,14 +44,14 @@ public final class SchemaValues {
         if (value == null) {
             return "";
         }
-        return value.isTextual() ? value.asText() : value.toString();
+        return value.isString() ? value.asString("") : value.toString();
     }
 
     private static JsonNode readJson(String text) {
         try {
             JsonNode node = JSON.readTree(text);
             return node == null || node.isMissingNode() ? null : node;
-        } catch (JsonProcessingException _) {
+        } catch (JacksonException _) {
             return null;
         }
     }

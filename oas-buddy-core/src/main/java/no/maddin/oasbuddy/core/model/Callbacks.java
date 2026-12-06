@@ -1,6 +1,6 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /** An operation's named {@code callbacks}, each inline or a reference to {@code components.callbacks}. */
 public final class Callbacks extends ReferableObjects<Callback> {

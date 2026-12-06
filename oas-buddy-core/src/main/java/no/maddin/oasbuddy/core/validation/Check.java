@@ -1,6 +1,6 @@
 package no.maddin.oasbuddy.core.validation;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import no.maddin.oasbuddy.core.document.OasVersion;
 
 import java.util.List;

@@ -1,6 +1,6 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.databind.node.StringNode;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.OasDocument;
 import org.junit.jupiter.api.Test;
@@ -24,7 +24,7 @@ class ContentTest {
         assertAll(
                 () -> assertEquals(List.of("application/json", "application/xml"), content.mediaTypes()),
                 () -> assertEquals("string", content.get("application/xml").findSchema().getType()),
-                () -> assertEquals("<pets/>", content.get("application/xml").getExample().asText()));
+                () -> assertEquals("<pets/>", content.get("application/xml").getExample().asString("")));
     }
 
     @Test
@@ -35,7 +35,7 @@ class ContentTest {
         assertAll(
                 () -> assertEquals(List.of("application/json", "application/x-www-form-urlencoded"),
                         body.getContent().mediaTypes()),
-                () -> assertEquals("Tom", body.getContent().get("application/json").getExample().get("name").asText()));
+                () -> assertEquals("Tom", body.getContent().get("application/json").getExample().get("name").asString("")));
     }
 
     @Test
@@ -48,7 +48,7 @@ class ContentTest {
                 () -> assertEquals("Cat", examples.get("cat").getReferencedExampleName()),
                 () -> assertFalse(examples.get("dog").isReference()),
                 () -> assertEquals("A dog", examples.get("dog").getSummary()),
-                () -> assertEquals("Rex", examples.get("dog").getValue().get(0).get("name").asText()));
+                () -> assertEquals("Rex", examples.get("dog").getValue().get(0).get("name").asString("")));
     }
 
     @Test
@@ -111,7 +111,7 @@ class ContentTest {
     @Test
     void removingTheLastNamedExampleTakesTheKeyOut() {
         MediaType json = newResponse().getContent().add("application/json");
-        json.getExamples().add("one").setValue(TextNode.valueOf("x"));
+        json.getExamples().add("one").setValue(StringNode.valueOf("x"));
 
         json.getExamples().remove("one");
 
@@ -129,7 +129,7 @@ class ContentTest {
 
         assertAll(
                 () -> assertEquals(List.of("cat", "dog"), examples.names()),
-                () -> assertEquals("Tom", examples.get("cat").getValue().get(0).get("name").asText()),
+                () -> assertEquals("Tom", examples.get("cat").getValue().get(0).get("name").asString("")),
                 () -> assertEquals("A cat", document.getComponents().getExamples().getExample("Cat").getSummary(),
                         "the copy must not share nodes with the component"),
                 () -> assertEquals("Cat", examples.get("dog").getReferencedExampleName()));
@@ -169,7 +169,7 @@ class ContentTest {
     private static List<String> fieldNames(OasDocument document, String statusCode) {
         List<String> names = new java.util.ArrayList<>();
         document.getRoot().get("paths").get("/pets").get("get").get("responses").get(statusCode)
-                .fieldNames().forEachRemaining(names::add);
+                .propertyNames().forEach(names::add);
         return names;
     }
 }

@@ -1,7 +1,7 @@
 package no.maddin.oasbuddy.core.document;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -62,8 +62,8 @@ public enum OasVersion {
     public static Optional<OasVersion> detect(ObjectNode root) {
         for (OasVersion version : values()) {
             JsonNode value = root.get(version.key);
-            if (value != null && (value.isTextual() || value.isNumber())
-                    && version.accepts.matcher(value.asText()).matches()) {
+            if (value != null && (value.isString() || value.isNumber())
+                    && version.accepts.matcher(value.asString("")).matches()) {
                 return Optional.of(version);
             }
         }

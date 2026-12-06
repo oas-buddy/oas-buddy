@@ -75,7 +75,7 @@ class OAuthFlowsTest {
 
         assertEquals("https://example.com/token",
                 document.getRoot().get("components").get("securitySchemes").get("OAuth")
-                        .get("flows").get("password").get("tokenUrl").asText());
+                        .get("flows").get("password").get("tokenUrl").asString(""));
     }
 
     @Test

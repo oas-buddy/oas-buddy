@@ -1,7 +1,7 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.DocumentReader;
 import no.maddin.oasbuddy.core.document.DocumentWriter;
@@ -33,7 +33,7 @@ class ExternalDocsTest {
 
         docs.setUrl("https://example.com/docs");
         docs.setDescription("More");
-        assertEquals("https://example.com/docs", parent.get("externalDocs").get("url").asText());
+        assertEquals("https://example.com/docs", parent.get("externalDocs").get("url").asString(""));
 
         docs.setUrl("");
         assertTrue(parent.has("externalDocs"), "description is still there");
@@ -66,7 +66,7 @@ class ExternalDocsTest {
         assertFalse(docs.isEditable());
         assertNull(docs.getUrl());
         docs.setUrl("https://example.com");
-        assertEquals("oops", parent.get("externalDocs").asText());
+        assertEquals("oops", parent.get("externalDocs").asString(""));
     }
 
     @Test

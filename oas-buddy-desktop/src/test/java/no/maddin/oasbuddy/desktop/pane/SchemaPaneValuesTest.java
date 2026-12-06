@@ -1,7 +1,7 @@
 package no.maddin.oasbuddy.desktop.pane;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.OasDocument;
 import no.maddin.oasbuddy.core.model.Schema;
@@ -74,7 +74,7 @@ class SchemaPaneValuesTest extends ApplicationTest {
     void anExampleThatIsNotOfTheTypeIsKeptLiterallyForValidationToReport() {
         interact(() -> values().lookup("." + SchemaDetails.EXAMPLE).queryAs(TextField.class).setText("many"));
 
-        assertEquals("many", schema("Size").getExample().asText());
+        assertEquals("many", schema("Size").getExample().asString(""));
     }
 
     @Test
@@ -138,7 +138,7 @@ class SchemaPaneValuesTest extends ApplicationTest {
         CheckBox deprecated = flag(values(), "Deprecated");
 
         interact(() -> deprecated.setSelected(true));
-        assertTrue(raw("Size").get("deprecated").asBoolean());
+        assertTrue(raw("Size").get("deprecated").asBoolean(false));
 
         interact(() -> deprecated.setSelected(false));
         assertFalse(raw("Size").has("deprecated"));
@@ -275,7 +275,7 @@ class SchemaPaneValuesTest extends ApplicationTest {
 
     private static List<String> fieldNames(JsonNode node) {
         List<String> names = new ArrayList<>();
-        node.fieldNames().forEachRemaining(names::add);
+        node.propertyNames().forEach(names::add);
         return names;
     }
 }

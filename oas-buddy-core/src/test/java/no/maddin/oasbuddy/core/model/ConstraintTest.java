@@ -1,8 +1,8 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.BooleanNode;
-import com.fasterxml.jackson.databind.node.IntNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.BooleanNode;
+import tools.jackson.databind.node.IntNode;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.DocumentReader;
 import no.maddin.oasbuddy.core.document.DocumentWriter;
@@ -116,7 +116,7 @@ class ConstraintTest {
 
     @Test
     void aPatternIsTakenLiterally() {
-        assertEquals("^[a-z]+$", Constraint.PATTERN.parse("^[a-z]+$", OasVersion.V3_0).asText());
+        assertEquals("^[a-z]+$", Constraint.PATTERN.parse("^[a-z]+$", OasVersion.V3_0).asString(""));
     }
 
     @Test
@@ -150,6 +150,6 @@ class ConstraintTest {
                 () -> assertEquals(document.getRoot(), reloaded.getRoot()),
                 () -> assertTrue(reloadedPrice.getConstraint(Constraint.MINIMUM).isNumber()),
                 () -> assertTrue(reloadedPrice.getConstraint(Constraint.MULTIPLE_OF).isNumber()),
-                () -> assertTrue(reloadedPrice.getConstraint(Constraint.EXCLUSIVE_MINIMUM).asBoolean()));
+                () -> assertTrue(reloadedPrice.getConstraint(Constraint.EXCLUSIVE_MINIMUM).asBoolean(false)));
     }
 }

@@ -1,7 +1,7 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -46,7 +46,7 @@ class NamedObjectsTest {
         assertTrue(headers.names().isEmpty());
         assertNull(headers.get("a"));
         headers.remove("a");
-        assertEquals("~", parent.get("headers").asText());
+        assertEquals("~", parent.get("headers").asString(""));
     }
 
     @Test
@@ -81,7 +81,7 @@ class NamedObjectsTest {
 
         headers.referTo("b", "Shared");
         assertEquals(List.of("a", "b", "c"), headers.names());
-        assertEquals("#/components/headers/Shared", parent.get("headers").get("b").get("$ref").asText());
+        assertEquals("#/components/headers/Shared", parent.get("headers").get("b").get("$ref").asString(""));
 
         Header template = new Header(JsonNodeFactory.instance.objectNode());
         template.setDescription("from component");

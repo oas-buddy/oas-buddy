@@ -1,8 +1,8 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.OasDocument;
 
 import java.util.ArrayDeque;
@@ -46,7 +46,7 @@ public final class SecuritySchemeUsages {
 
     private static void collect(JsonNode node, String schemeName, Deque<String> location, List<String> usages) {
         if (node instanceof ObjectNode objectNode) {
-            Iterator<String> fields = objectNode.fieldNames();
+            Iterator<String> fields = objectNode.propertyNames().iterator();
             while (fields.hasNext()) {
                 String field = fields.next();
                 location.addLast(field);

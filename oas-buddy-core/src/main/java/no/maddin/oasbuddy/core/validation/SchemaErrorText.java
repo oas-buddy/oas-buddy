@@ -1,8 +1,8 @@
 package no.maddin.oasbuddy.core.validation;
 
-import com.fasterxml.jackson.core.JsonPointer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.MissingNode;
+import tools.jackson.core.JsonPointer;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.MissingNode;
 import no.maddin.oasbuddy.core.convert.Location;
 
 import java.util.ArrayList;
@@ -173,8 +173,8 @@ final class SchemaErrorText {
         } catch (IllegalArgumentException _) {
             node = MissingNode.getInstance();
         }
-        if (node.isTextual()) {
-            return QUOTE + node.asText() + QUOTE;
+        if (node.isString()) {
+            return QUOTE + node.asString("") + QUOTE;
         }
         if (node.isObject()) {
             return "an object";

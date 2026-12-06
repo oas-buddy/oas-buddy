@@ -1,7 +1,7 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.OasDocument;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,7 +44,7 @@ class SchemaStructureTest {
         tags.changeTypeTo("array");
         tags.createItems().changeTypeTo("string");
 
-        assertEquals("string", rawProperty("tags").get("items").get("type").asText());
+        assertEquals("string", rawProperty("tags").get("items").get("type").asString(""));
         assertEquals("string", tags.getItems().getType());
     }
 
@@ -54,7 +54,7 @@ class SchemaStructureTest {
         friends.changeTypeTo("array");
         friends.createItems().referTo("Pet");
 
-        assertEquals("#/components/schemas/Pet", rawProperty("friends").get("items").get("$ref").asText());
+        assertEquals("#/components/schemas/Pet", rawProperty("friends").get("items").get("$ref").asString(""));
         assertEquals("Pet", friends.getItems().getReferencedSchemaName());
     }
 
@@ -159,7 +159,7 @@ class SchemaStructureTest {
         pet.createAdditionalPropertiesSchema().changeTypeTo("integer");
 
         assertAll(
-                () -> assertEquals("integer", rawPet().get("additionalProperties").get("type").asText()),
+                () -> assertEquals("integer", rawPet().get("additionalProperties").get("type").asString("")),
                 () -> assertEquals("integer", pet.getAdditionalPropertiesSchema().getType()),
                 () -> assertNull(pet.getAdditionalPropertiesAllowed()));
     }
@@ -194,7 +194,7 @@ class SchemaStructureTest {
 
     private static List<String> fieldNames(JsonNode node) {
         List<String> names = new ArrayList<>();
-        node.fieldNames().forEachRemaining(names::add);
+        node.propertyNames().forEach(names::add);
         return names;
     }
 }

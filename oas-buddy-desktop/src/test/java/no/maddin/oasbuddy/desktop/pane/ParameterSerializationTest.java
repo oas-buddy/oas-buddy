@@ -143,7 +143,7 @@ class ParameterSerializationTest extends ApplicationTest {
 
         assertTrue(tags.isAllowReserved());
         assertTrue(tags.isDeprecated());
-        assertEquals("a|b", tags.getExample().asText());
+        assertEquals("a|b", tags.getExample().asString(""));
     }
 
     @Test

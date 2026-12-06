@@ -1,9 +1,9 @@
 package no.maddin.oasbuddy.core.validation;
 
-import com.fasterxml.jackson.core.JsonPointer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JsonPointer;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.OasVersion;
 
 import java.net.URLDecoder;
@@ -45,8 +45,8 @@ final class ReferenceCheck {
                              List<ValidationMessage> messages) {
         if (node instanceof ObjectNode object) {
             JsonNode ref = object.get(REF);
-            if (ref != null && ref.isTextual()) {
-                checkRef(root, ref.asText(), location, messages);
+            if (ref != null && ref.isString()) {
+                checkRef(root, ref.asString(""), location, messages);
                 return;
             }
             for (Map.Entry<String, JsonNode> field : object.properties()) {

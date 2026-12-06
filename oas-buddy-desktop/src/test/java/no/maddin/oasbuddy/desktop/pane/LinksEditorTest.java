@@ -92,7 +92,7 @@ class LinksEditorTest extends ApplicationTest {
         var link = created.getLinks().get("GetPet");
         assertEquals("getPet", link.getOperationId());
         assertEquals("The new pet", link.getDescription());
-        assertEquals("$request.body", link.getRequestBody().asText());
+        assertEquals("$request.body", link.getRequestBody().asString(""));
     }
 
     @Test
@@ -112,7 +112,7 @@ class LinksEditorTest extends ApplicationTest {
 
         var parameters = created.getLinks().get("GetPet").getParameters();
         assertEquals(List.of("id"), parameters.names());
-        assertEquals("$response.body#/id", parameters.get("id").asText());
+        assertEquals("$response.body#/id", parameters.get("id").asString(""));
 
         interact(((Button) byClass(LinkForm.PARAMETER_VALUE_CLASS).getParent().lookup(".button"))::fire);
         assertTrue(created.getLinks().get("GetPet").getParameters().names().isEmpty());
@@ -153,7 +153,7 @@ class LinksEditorTest extends ApplicationTest {
 
     @Test
     void aLinkThatIsNotAnObjectIsShownAndCanBeRemovedButNotEdited() {
-        ((com.fasterxml.jackson.databind.node.ObjectNode) document.getRoot().get("paths").get("/pets").get("post")
+        ((tools.jackson.databind.node.ObjectNode) document.getRoot().get("paths").get("/pets").get("post")
                 .get("responses").get("201")).putObject("links").put("Odd", "~");
         showOperation();
 

@@ -58,7 +58,7 @@
     <maven.compiler.target>25</maven.compiler.target>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-    <jackson.version>2.19.0</jackson.version>
+    <jackson.version>3.3.0</jackson.version>
     <junit.version>5.12.2</junit.version>
     <openapi-processor.version>2026.3</openapi-processor.version>
     <slf4j.version>2.0.9</slf4j.version>
@@ -83,7 +83,7 @@
   <dependencyManagement>
     <dependencies>
       <dependency>
-        <groupId>com.fasterxml.jackson</groupId>
+        <groupId>tools.jackson</groupId>
         <artifactId>jackson-bom</artifactId>
         <version>${jackson.version}</version>
         <type>pom</type>
@@ -107,7 +107,7 @@
       </dependency>
       <!-- The OAS validation engine (core.validation.SchemaValidation): openapi-processor's
            JSON-Schema validator and the official OAS 3.0/3.1/3.2 schemas its openapi-parser jar
-           ships. io-jackson reads those schemas. -->
+           ships. io-jackson3 reads those schemas with the same Jackson 3 the document model uses. -->
       <dependency>
         <groupId>io.openapiprocessor</groupId>
         <artifactId>openapi-parser</artifactId>
@@ -115,7 +115,7 @@
       </dependency>
       <dependency>
         <groupId>io.openapiprocessor</groupId>
-        <artifactId>io-jackson</artifactId>
+        <artifactId>io-jackson3</artifactId>
         <version>${openapi-processor.version}</version>
       </dependency>
       <!-- Reads .editorconfig (glob matching, section precedence, root = true) for the formatting

@@ -77,7 +77,7 @@ class PathRemovalTest {
     @Test
     void aPathThatIsNotAnObjectCanStillBeRemoved() {
         OasDocument document = petstore();
-        ((com.fasterxml.jackson.databind.node.ObjectNode) document.getRoot().get("paths")).putNull("/odd");
+        ((tools.jackson.databind.node.ObjectNode) document.getRoot().get("paths")).putNull("/odd");
         List<String> asked = new ArrayList<>();
 
         PathRemoval.removePath(document, "/odd", (question, details) -> {

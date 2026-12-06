@@ -1,7 +1,7 @@
 package no.maddin.oasbuddy.core.model;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.DocumentReader;
 import no.maddin.oasbuddy.core.document.DocumentWriter;
@@ -42,7 +42,7 @@ class SchemaValuesTest {
         JsonNode value = SchemaValues.parse(text, type);
 
         assertAll(
-                () -> assertEquals(!typed, value.isTextual(), "typed as " + value.getNodeType()),
+                () -> assertEquals(!typed, value.isString(), "typed as " + value.getNodeType()),
                 () -> assertEquals(shown, SchemaValues.display(value)));
     }
 
@@ -115,7 +115,7 @@ class SchemaValuesTest {
                 () -> assertTrue(reloadedSize.getExample().isInt(), "example written as a string"),
                 () -> assertTrue(reloadedSize.getEnum().stream().allMatch(JsonNode::isInt)),
                 () -> assertTrue(reloadedSize.isNullable()),
-                () -> assertEquals("007", reloadedCode.getDefault().asText(),
+                () -> assertEquals("007", reloadedCode.getDefault().asString(""),
                         "a string that looks like a number must stay a string"));
     }
 
@@ -135,7 +135,7 @@ class SchemaValuesTest {
 
     private static List<String> fieldNames(JsonNode node) {
         List<String> names = new ArrayList<>();
-        node.fieldNames().forEachRemaining(names::add);
+        node.propertyNames().forEach(names::add);
         return names;
     }
 }
