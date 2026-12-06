@@ -84,7 +84,7 @@ class LinkCheckTest {
     }
 
     @Test
-    void bothTargetsAtOnceIsReported() {
+    void bothTargetsAtOnceIsReportedOnce() {
         List<String> messages = messages("""
                 paths:
                   /a:
@@ -99,8 +99,8 @@ class LinkCheckTest {
                               operationRef: '#/paths/~1a/get'
                 """);
 
-        assertEquals(1, messages.size(), messages::toString);
-        assertTrue(messages.getFirst().startsWith("Link sets both operationId and operationRef"));
+        assertEquals(List.of("Fields 'operationId' and 'operationRef' must not be used together"
+                + " (at GET /a → responses → 200 → links → L)"), messages);
     }
 
     @Test

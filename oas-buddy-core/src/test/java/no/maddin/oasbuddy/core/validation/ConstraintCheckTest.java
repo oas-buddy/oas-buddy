@@ -8,7 +8,11 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Constraint problems swagger-parser lets through, reported by the validation panel instead. */
+/**
+ * Constraint problems, as the validation panel reports them: ranges that admit no value come from
+ * {@code ConstraintCheck}; a value of the wrong kind from the OAS schema for 3.x, and from
+ * {@code ConstraintCheck} for Swagger 2.0, which is not schema-validated.
+ */
 class ConstraintCheckTest {
 
     private final OasValidator validator = new OasValidator();
@@ -45,9 +49,25 @@ class ConstraintCheckTest {
                 """);
 
         assertEquals(List.of(
-                "components.schemas.Age.minimum must be a number, but is \"0\"",
-                "components.schemas.Age.exclusiveMinimum must be a boolean, but is 5",
-                "components.schemas.Tags.minItems must be a non-negative integer, but is -1"), messages);
+                "Expected a value of type number, but is '0' (at components → schemas → Age → minimum)",
+                "Expected a value of type boolean, but is 5 (at components → schemas → Age → exclusiveMinimum)",
+                "Must be at least 0, but is -1 (at components → schemas → Tags → minItems)"), messages);
+    }
+
+    /** Swagger 2.0 is not schema-validated, so the kind of a value is checked here instead. */
+    @Test
+    void valuesOfTheWrongKindAreReportedInSwagger20() {
+        List<String> messages = new OasValidator().validate("""
+                swagger: '2.0'
+                info: {title: T, version: '1'}
+                paths: {}
+                definitions:
+                  Age:
+                    type: integer
+                    minimum: "0"
+                """).messages().stream().map(ValidationMessage::message).toList();
+
+        assertEquals(List.of("definitions.Age.minimum must be a number, but is \"0\""), messages);
     }
 
     @Test
@@ -90,10 +110,10 @@ class ConstraintCheckTest {
 
         assertAll(
                 () -> assertEquals(3, messages.size(), () -> "messages: " + messages),
-                () -> assertTrue(messages.get(0).startsWith("components.schemas.Pet.additionalProperties: minItems")),
-                () -> assertTrue(messages.get(1).startsWith("paths./pets.get.parameters[0].schema: minimum")),
-                () -> assertTrue(messages.get(2).startsWith(
-                        "paths./pets.get.responses.200.content.application/json.schema.items.properties.name.maxLength")));
+                () -> assertEquals("Must be at least 0, but is -5 (at GET /pets → responses → 200 → content"
+                        + " → application/json → schema → items → properties → name → maxLength)", messages.get(0)),
+                () -> assertTrue(messages.get(1).startsWith("components.schemas.Pet.additionalProperties: minItems")),
+                () -> assertTrue(messages.get(2).startsWith("paths./pets.get.parameters[0].schema: minimum")));
     }
 
     @Test
@@ -125,7 +145,8 @@ class ConstraintCheckTest {
                       exclusiveMaximum: true
                 """);
 
-        assertEquals(List.of("components.schemas.Age.exclusiveMaximum must be a number, but is true"), messages);
+        assertEquals(List.of("Expected a value of type number, but is true"
+                + " (at components → schemas → Age → exclusiveMaximum)"), messages);
     }
 
     @Test

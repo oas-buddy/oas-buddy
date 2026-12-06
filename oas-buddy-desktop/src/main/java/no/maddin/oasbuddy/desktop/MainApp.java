@@ -171,6 +171,9 @@ public class MainApp extends Application {
 
     @Override
     public void start(Stage primaryStage) {
+        // Compiling the OAS schemas takes about a second; do it while the window builds, not in the
+        // first validation on the UI thread. A validation that comes first simply waits for it.
+        Thread.ofVirtual().name("oas-schema-warm-up").start(OasValidator::prepare);
         boolean darkTheme = THEME_DARK.equals(PREFS.get(THEME_PREF_KEY, THEME_LIGHT));
         setTheme(darkTheme);
 

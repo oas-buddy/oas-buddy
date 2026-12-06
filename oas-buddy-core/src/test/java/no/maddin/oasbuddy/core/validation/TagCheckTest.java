@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Undefined tags, which swagger-parser does not flag on its own. A loaded document using an
+ * Undefined and duplicate tags, which the OAS schema does not flag on its own. A loaded document using an
  * undefined tag is not rewritten (see {@code core.model.Tags}), so this is where it is reported
  * instead — as a warning, not an error: OAS does not require a tag an operation uses to be declared
  * at the root, unlike a duplicate root name, which really is a spec violation.
@@ -66,23 +66,37 @@ class TagCheckTest {
     }
 
     /**
-     * Not this class's job: swagger-parser already reports {@code attribute tags.pets is repeated}
-     * for a duplicate root tag name (verified for both YAML and JSON), so checking it again here
-     * would just show the same problem under a second message. A duplicate name is a real spec
-     * violation, so it stays an error.
+     * A duplicate name is a real spec violation, so it is an error — reported once, by name, and not
+     * again by the 3.0 schema's {@code uniqueItems}, which would only catch identical entries anyway.
      */
     @Test
-    void aDuplicateTagNameInTheRootListIsAlreadyCaughtBySwaggerParserAsAnError() {
+    void aDuplicateTagNameInTheRootListIsReportedOnceAsAnError() {
         var result = validator.validate(document("""
                 tags:
+                  - name: pets
                   - name: pets
                   - name: pets
                 paths: {}
                 """));
 
-        assertTrue(result.messages().stream()
-                .anyMatch(m -> m.severity() == ValidationSeverity.ERROR
-                        && m.message().contains("tags.pets is repeated")));
+        assertEquals(List.of(new ValidationMessage(ValidationSeverity.ERROR,
+                "Tag \"pets\" is declared more than once (at tags)")), result.messages());
+    }
+
+    /** The 3.1 schema does not check it at all; two entries differing elsewhere are still duplicates. */
+    @Test
+    void aDuplicateTagNameIsReportedIn31Too() {
+        var result = validator.validate("""
+                openapi: 3.1.0
+                info: {title: T, version: '1'}
+                tags:
+                  - name: pets
+                  - {name: pets, description: again}
+                paths: {}
+                """);
+
+        assertEquals(List.of(new ValidationMessage(ValidationSeverity.ERROR,
+                "Tag \"pets\" is declared more than once (at tags)")), result.messages());
     }
 
     /**

@@ -18,10 +18,22 @@ See [CLAUDE.md](CLAUDE.md) for the full project vision, MVP scope, and architect
 
 [![Security issues](https://sonarcloud.io/api/project_badges/measure?project=oas-buddy_oas-buddy&metric=software_quality_security_issues)](https://sonarcloud.io/summary/new_code?id=oas-buddy_oas-buddy)
 
-## Branding
+## Swagger 2.0
 
-The app icon and its palette live in [docs/branding/](docs/branding/). `oas-buddy-icon.svg` is the
-single hand-edited source; every other icon file is generated from it by `tools/generate-icons.sh`.
+OAS Buddy 3.0 and later no longer read Swagger 2.0 documents. They edit and validate
+OpenAPI 3.0, 3.1 and 3.2 only.
+
+If you still have Swagger 2.0 contracts, convert them **before** you upgrade:
+
+1. Install the latest OAS Buddy 2.x release from the
+   [releases page](https://github.com/oas-buddy/oas-buddy/releases).
+2. Open each Swagger 2.0 file and choose **Document → Convert to → OpenAPI 3.0**
+   (or **OpenAPI 3.1**).
+3. Read the list of conversion notes. Anything the target version cannot express is
+   kept as an `x-oasbuddy-*` extension rather than dropped.
+4. Save the result. Save As suggests a new name (`legacy.yaml` → `legacy-3.0.yaml`),
+   so your original file stays as it was.
+5. Then upgrade to OAS Buddy 3.x and keep working on the converted file.
 
 ## Modules
 
@@ -184,3 +196,9 @@ grouped by label as `.github/release.yml` says: give each PR a meaningful title 
 (`enhancement`, `bug`, `documentation`) — the title *is* its release note. Unlabelled PRs land
 under "Other changes". The notes can be edited on the Release page after the fact. In the app,
 Help → Release Notes and the About dialog link to them.
+
+## Branding
+
+The app icon and its palette live in [docs/branding/](docs/branding/). `oas-buddy-icon.svg` is the
+single hand-edited source; every other icon file is generated from it by `tools/generate-icons.sh`.
+

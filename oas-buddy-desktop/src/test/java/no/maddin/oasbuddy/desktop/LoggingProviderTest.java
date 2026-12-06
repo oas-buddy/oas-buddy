@@ -16,9 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * swagger-parser logs through slf4j. With no provider on the classpath slf4j falls back to a no-op
- * logger, so the parser's own explanation of why a document would not parse is discarded — and it
- * announces that on stderr the first time the validator runs.
+ * openapi-parser, the validation engine, logs through slf4j. With no provider on the classpath slf4j
+ * falls back to a no-op logger, so its diagnostics are discarded — and it announces that on stderr
+ * the first time the validator runs.
  *
  * <p>Picking the provider belongs to the application, not to oas-buddy-core: a library that picks
  * one forces it on every consumer. The desktop module therefore routes slf4j into
@@ -30,7 +30,7 @@ class LoggingProviderTest {
     @Test
     void slf4jHasAProviderSoLibraryDiagnosticsAreNotDiscarded() {
         assertFalse(LoggerFactory.getILoggerFactory() instanceof NOPLoggerFactory,
-                "no slf4j provider on the classpath: swagger-parser's diagnostics go nowhere");
+                "no slf4j provider on the classpath: openapi-parser's diagnostics go nowhere");
     }
 
     @Test

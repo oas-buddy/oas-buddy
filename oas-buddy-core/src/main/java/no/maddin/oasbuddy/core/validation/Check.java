@@ -6,7 +6,7 @@ import no.maddin.oasbuddy.core.document.OasVersion;
 import java.util.List;
 import java.util.Set;
 
-/** One check run over the parsed document, on top of what swagger-parser reports. Read-only. */
+/** One check run over the parsed document, for what the OAS JSON Schema cannot express. Read-only. */
 @FunctionalInterface
 interface Check {
 
@@ -19,7 +19,7 @@ interface Check {
 
     /**
      * @param version the version the document declares, or {@link OasVersion#V3_0} when it declares
-     *                none this editor knows — swagger-parser reports that, and the checks still help
+     *                none this editor knows — {@code OasValidator} reports that, and the checks still help
      */
     List<ValidationMessage> check(JsonNode root, OasVersion version);
 }

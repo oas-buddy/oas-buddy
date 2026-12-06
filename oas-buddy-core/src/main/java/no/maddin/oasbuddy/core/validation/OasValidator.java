@@ -3,70 +3,89 @@ package no.maddin.oasbuddy.core.validation;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import io.swagger.parser.OpenAPIParser;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import no.maddin.oasbuddy.core.document.OasDocument;
 import no.maddin.oasbuddy.core.document.OasVersion;
-import io.swagger.v3.parser.OpenAPIV3Parser;
-import io.swagger.v3.parser.core.models.ParseOptions;
-import io.swagger.v3.parser.core.models.SwaggerParseResult;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
- * Validates a document as the version it declares. 3.0 and 3.1 go to swagger-parser's
- * {@link OpenAPIV3Parser}; Swagger 2.0 goes to {@link OpenAPIParser}, which hands it to the 1.x parser
- * and its 2.0-to-3.0 converter. The converted model is thrown away — only the messages are wanted.
+ * Validates a document as the version it declares: against the official OAS JSON Schema for 3.0, 3.1
+ * or 3.2 ({@link SchemaValidation}), then with the editor's own {@link Check}s for what a JSON Schema
+ * cannot express — dangling references, undeclared path parameters, duplicate tags, contradictory
+ * constraints, links to unknown operations.
  *
- * <p>What swagger-parser reports differs a lot by version (verified against 2.1.27): for 3.1 it
- * reports about as much as for 3.0 (a missing {@code info.version}, an unknown parameter location, a
- * dangling schema reference), but for 2.0 next to nothing — not a dangling {@code #/definitions/}
- * reference, not a missing {@code info.version}, not an unknown parameter location; only gross
- * structural gaps such as an operation with no {@code responses}. The editor's own {@link Check}s
- * cover what they can for every version.
+ * <p>A document declaring a version with no schema here is reported as such and validated as 3.0,
+ * the version the editor treats it as, without the 3.0 schema's own complaint about the
+ * {@code openapi} value. Swagger 2.0 is import-only and gets the {@link Check}s alone; it is going
+ * away in OAS Buddy 3 (#115).
  */
 public final class OasValidator {
 
     /** Reads YAML and, YAML being a superset of it, JSON. */
     private static final ObjectMapper YAML = new ObjectMapper(new YAMLFactory());
 
-    /** What the editor checks beyond swagger-parser, in the order its messages are listed. */
+    /** What the editor checks beyond the schema, in the order its messages are listed. */
     private static final List<Check> CHECKS = List.of(
-            ConstraintCheck::check, TagCheck::check, ReferenceCheck::check, LinkCheck::check);
+            ConstraintCheck::check, TagCheck::check, ReferenceCheck::check, LinkCheck::check,
+            PathParameterCheck::check);
+
+    /**
+     * Loads and compiles the OAS schemas now rather than in the first {@link #validate} call, which
+     * otherwise pays for it (about a second). Meant to be called once, off the UI thread, at start-up.
+     */
+    public static void prepare() {
+        SchemaValidation.prepare();
+    }
 
     public ValidationResult validate(OasDocument document) {
-        return validate(document.getRoot().toString());
+        return validate(document.getRoot());
     }
 
     public ValidationResult validate(String content) {
-        JsonNode tree = parse(content);
-        OasVersion version = tree instanceof ObjectNode root
-                ? OasVersion.detect(root).orElse(OasVersion.V3_0)
-                : OasVersion.V3_0;
-        ParseOptions options = new ParseOptions();
-        options.setResolve(false);
-        SwaggerParseResult result = version == OasVersion.V2_0
-                ? new OpenAPIParser().readContents(content, null, options)
-                : new OpenAPIV3Parser().readContents(content, null, options);
+        try {
+            return validate(YAML.readTree(content));
+        } catch (JsonProcessingException e) {
+            return new ValidationResult(List.of(new ValidationMessage(ValidationSeverity.ERROR,
+                    "The document cannot be read: " + e.getOriginalMessage()
+                            + (e.getLocation() == null ? "" : " (line " + e.getLocation().getLineNr()
+                            + ", column " + e.getLocation().getColumnNr() + ")"))));
+        }
+    }
+
+    private static ValidationResult validate(JsonNode tree) {
+        if (!(tree instanceof ObjectNode root)) {
+            return new ValidationResult(List.of(new ValidationMessage(ValidationSeverity.ERROR,
+                    "The document is not an OpenAPI description: it must be a YAML or JSON object")));
+        }
+        Optional<OasVersion> declared = OasVersion.detect(root);
+        OasVersion version = declared.orElse(OasVersion.V3_0);
         List<ValidationMessage> messages = new ArrayList<>();
-        if (result.getMessages() != null) {
-            result.getMessages().forEach(message ->
-                    messages.add(new ValidationMessage(ValidationSeverity.ERROR, message)));
+        if (declared.orElse(null) != OasVersion.V2_0) {
+            messages.addAll(schemaMessages(root));
         }
-        if (tree != null) {
-            CHECKS.forEach(check -> messages.addAll(check.check(tree, version)));
-        }
+        CHECKS.forEach(check -> messages.addAll(check.check(root, version)));
         return new ValidationResult(messages);
     }
 
-    /** {@code null} for content swagger-parser could not read either: it has already reported that. */
-    private static JsonNode parse(String content) {
-        try {
-            return YAML.readTree(content);
-        } catch (JsonProcessingException _) {
-            return null;
+    private static List<ValidationMessage> schemaMessages(ObjectNode root) {
+        Optional<OasSchema> schema = OasSchema.declaredBy(root);
+        if (schema.isPresent()) {
+            return SchemaValidation.validate(root, schema.get());
         }
+        List<ValidationMessage> messages = new ArrayList<>();
+        JsonNode openapi = root.get("openapi");
+        messages.add(new ValidationMessage(ValidationSeverity.ERROR, openapi == null
+                ? "Required field 'openapi' is missing (at document root)"
+                : "OpenAPI version '" + openapi.asText() + "' is not supported: OAS Buddy validates 3.0, 3.1"
+                        + " and 3.2, so the document is checked as 3.0"));
+        SchemaValidation.validate(root, OasSchema.V3_0).stream()
+                .filter(message -> !message.message().contains("(at openapi)")
+                        && !message.message().contains("'openapi' is missing"))
+                .forEach(messages::add);
+        return messages;
     }
 }

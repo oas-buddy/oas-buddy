@@ -51,7 +51,7 @@
 
     <!-- CI-friendly version: overridden with -Drevision=X.Y.Z when building a release; the
          default here is what every ordinary local/CI build (test, package) uses. -->
-    <revision>2.1.0-SNAPSHOT</revision>
+    <revision>3.0.0-SNAPSHOT</revision>
 
     <maven.compiler.source>25</maven.compiler.source>
     <maven.compiler.release>25</maven.compiler.release>
@@ -60,7 +60,7 @@
 
     <jackson.version>2.19.0</jackson.version>
     <junit.version>5.12.2</junit.version>
-    <swagger-parser.version>2.1.27</swagger-parser.version>
+    <openapi-processor.version>2026.3</openapi-processor.version>
     <slf4j.version>2.0.9</slf4j.version>
     <javafx.version>25.0.4</javafx.version>
     <testfx.version>4.0.18</testfx.version>
@@ -96,7 +96,7 @@
         <type>pom</type>
         <scope>import</scope>
       </dependency>
-      <!-- Keeps slf4j-api, which arrives transitively via swagger-parser, pinned to the same
+      <!-- Keeps slf4j-api, which arrives transitively via openapi-parser, pinned to the same
            version as the provider the desktop module installs. -->
       <dependency>
         <groupId>org.slf4j</groupId>
@@ -105,10 +105,18 @@
         <type>pom</type>
         <scope>import</scope>
       </dependency>
+      <!-- The OAS validation engine (core.validation.SchemaValidation): openapi-processor's
+           JSON-Schema validator and the official OAS 3.0/3.1/3.2 schemas its openapi-parser jar
+           ships. io-jackson reads those schemas. -->
       <dependency>
-        <groupId>io.swagger.parser.v3</groupId>
-        <artifactId>swagger-parser</artifactId>
-        <version>${swagger-parser.version}</version>
+        <groupId>io.openapiprocessor</groupId>
+        <artifactId>openapi-parser</artifactId>
+        <version>${openapi-processor.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.openapiprocessor</groupId>
+        <artifactId>io-jackson</artifactId>
+        <version>${openapi-processor.version}</version>
       </dependency>
       <!-- Reads .editorconfig (glob matching, section precedence, root = true) for the formatting
            a document is written with; see core.document.EditorConfigFormat. -->

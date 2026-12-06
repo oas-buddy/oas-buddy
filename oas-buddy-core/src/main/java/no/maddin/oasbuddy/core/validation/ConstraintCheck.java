@@ -10,10 +10,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Checks schema validation keywords, which swagger-parser leaves almost entirely alone: it accepts
- * a {@code minLength} above its {@code maxLength}, a negative {@code minItems}, a string
- * {@code minimum} and a numeric {@code exclusiveMinimum}. The editor lets the user enter all of
+ * Checks schema validation keywords where a JSON Schema cannot: a {@code minLength} above its
+ * {@code maxLength}, and every other range that admits no value. The editor lets the user enter
  * these — editing an invalid spec is always allowed — so this is where they get reported.
+ *
+ * <p>A value of the wrong kind (a string {@code minimum}, a negative {@code minItems}) is the OAS
+ * schema's to report for 3.x, so it is checked here only for Swagger 2.0, which is not schema-validated.
  *
  * <p>Schemas are found by {@link SchemaWalker}, by where OAS puts them rather than by looking for
  * the keywords anywhere: a property may well be <em>named</em> {@code minLength}, and that is not a
@@ -33,7 +35,9 @@ final class ConstraintCheck {
         if (root instanceof ObjectNode document) {
             SchemaWalker.walk(document, version, (schema, location) -> {
                 String rendered = render(location);
-                checkValues(schema, rendered, version, messages);
+                if (version == OasVersion.V2_0) {
+                    checkValues(schema, rendered, version, messages);
+                }
                 checkRanges(schema, rendered, version, messages);
             });
         }

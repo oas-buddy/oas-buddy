@@ -93,8 +93,9 @@ class OasValidatorTest {
         assertTrue(text.stream().noneMatch(message -> message.contains("openapi")), text::toString);
     }
 
+    /** Swagger 2.0 is import-only and not schema-validated: only the editor's own checks run. */
     @Test
-    void swaggerParserStillReportsWhatItFindsInASwagger20Document() {
+    void aSwagger20DocumentGetsTheEditorsChecksOnly() {
         List<String> text = messages(validator.validate("""
                 swagger: '2.0'
                 info: {title: T, version: '1'}
@@ -103,14 +104,10 @@ class OasValidatorTest {
                     get: {}
                 """));
 
-        assertEquals(1, text.size(), text::toString);
-        assertTrue(text.getFirst().contains("responses is missing"), text::toString);
+        assertEquals(List.of(), text);
     }
 
-    /**
-     * swagger-parser reports no dangling reference in a 2.0 document at all (verified) — not even to
-     * a definition — so every one of them comes from ReferenceCheck, exactly once.
-     */
+    /** Every dangling reference in a 2.0 document comes from ReferenceCheck, exactly once. */
     @Test
     void danglingSwagger20ReferencesAreEachReportedOnce() {
         List<String> text = messages(validator.validate("""
@@ -187,22 +184,105 @@ class OasValidatorTest {
     }
 
     @Test
-    void swaggerParserReportsWhatItFindsInAnOas31Document() {
+    void theSchemaAndTheChecksReportWhatTheyFindInAnOas31Document() {
         List<String> text = messages(validator.validate("""
                 openapi: 3.1.0
                 info: {title: T}
                 paths:
                   /a:
                     get:
-                      parameters: [{name: x, in: bogus}]
+                      parameters: [{name: x, in: bogus, schema: {type: string}}]
                       responses:
                         '200': {$ref: '#/components/responses/Missing'}
                 """));
 
-        assertTrue(text.stream().anyMatch(message -> message.contains("info.version is missing")), text::toString);
-        assertTrue(text.stream().anyMatch(message -> message.contains(".in is not of type")), text::toString);
-        assertTrue(text.stream().anyMatch(message -> message.contains("#/components/responses/Missing")),
-                text::toString);
+        assertEquals(List.of(
+                "Required field 'version' is missing (at info)",
+                "'bogus' is not allowed (at GET /a → parameters → [0] → in); expected one of: query, header, path, cookie",
+                "Reference #/components/responses/Missing does not resolve (at paths → /a → get → responses → 200)"),
+                text);
+    }
+
+    /** OpenAPI 3.2 is validated against its own schema, not passed as valid. */
+    @Test
+    void anOas32DocumentIsValidatedAgainstItsOwnSchema() {
+        List<String> text = messages(validator.validate("""
+                openapi: 3.2.0
+                info: {title: T}
+                paths: {}
+                """));
+
+        assertEquals(List.of("Required field 'version' is missing (at info)"), text);
+    }
+
+    /** What only 3.2 has — query, querystring, additionalOperations, $self, tag kind — is valid there. */
+    @Test
+    void oas32OnlyFieldsAreValidIn32() {
+        ValidationResult result = validator.validate("""
+                openapi: 3.2.0
+                $self: https://example.com/api.yaml
+                info: {title: T, version: '1'}
+                tags:
+                  - {name: pets, summary: Pets, kind: nav}
+                  - {name: cats, parent: pets}
+                paths:
+                  /search:
+                    query:
+                      parameters:
+                        - name: filter
+                          in: querystring
+                          content:
+                            application/x-www-form-urlencoded:
+                              schema: {type: object}
+                      responses:
+                        '200': {description: ok}
+                    additionalOperations:
+                      PURGE:
+                        responses:
+                          '204': {description: gone}
+                """);
+
+        assertTrue(result.messages().isEmpty(), () -> "Unexpected messages: " + result.messages());
+    }
+
+    @Test
+    void anUnsupportedVersionIsReportedAndTheDocumentCheckedAs30() {
+        List<String> text = messages(validator.validate("""
+                openapi: 3.3.0
+                info: {title: T}
+                paths: {}
+                """));
+
+        assertEquals(List.of(
+                "OpenAPI version '3.3.0' is not supported: OAS Buddy validates 3.0, 3.1 and 3.2,"
+                        + " so the document is checked as 3.0",
+                "Required field 'version' is missing (at info)"), text);
+    }
+
+    @Test
+    void aMissingOpenapiKeyIsReportedOnce() {
+        List<String> text = messages(validator.validate("""
+                info: {title: T, version: '1'}
+                paths: {}
+                """));
+
+        assertEquals(List.of("Required field 'openapi' is missing (at document root)"), text);
+    }
+
+    @Test
+    void contentThatCannotBeReadSaysWhereItStopped() {
+        List<String> text = messages(validator.validate("openapi: 3.0.3\ninfo: [unclosed\n"));
+
+        assertEquals(1, text.size(), text::toString);
+        assertTrue(text.getFirst().startsWith("The document cannot be read: "), text::toString);
+        assertTrue(text.getFirst().contains("(line "), text::toString);
+    }
+
+    @Test
+    void aDocumentThatIsNotAnObjectIsReported() {
+        List<String> text = messages(validator.validate("- just\n- a list\n"));
+
+        assertEquals(List.of("The document is not an OpenAPI description: it must be a YAML or JSON object"), text);
     }
 
     private static List<String> messages(ValidationResult result) {
