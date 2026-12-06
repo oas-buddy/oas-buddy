@@ -161,6 +161,7 @@ public final class SchemaPane {
                         () -> onRemoveSchema.accept(schemaName)), grid,
                 ExternalDocsSection.build(schema.getExternalDocs()),
                 DiscriminatorSection.build(schema.getDiscriminator(), schema.propertyNames(), schemaNames, version),
+                XmlSection.build(schema.getXml(), version),
                 FormFields.heading("Values"), values,
                 FormFields.heading("Constraints"), constraints.node(),
                 FormFields.heading("Properties"), properties.grid(),
@@ -298,7 +299,8 @@ public final class SchemaPane {
             if (!reference && expanded.contains(name)) {
                 // A type change rebuilds these rows, so the constraints follow the type without a refresh.
                 VBox details = new VBox(10, SchemaDetails.build(property, true, version),
-                        FormFields.columnHeading("Constraints"), new SchemaConstraints(property, version).node());
+                        FormFields.columnHeading("Constraints"), new SchemaConstraints(property, version).node(),
+                        XmlSection.build(property.getXml(), version));
                 details.getStyleClass().add(Styles.BORDERED);
                 grid.add(details, 1, row++, COLUMNS - 1, 1);
             }

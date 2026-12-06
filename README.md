@@ -24,13 +24,7 @@ OAS Buddy edits and validates OpenAPI 3.0, 3.1 and 3.2. **Document → Convert t
 between them. Anything the target version cannot express is kept as an `x-oasbuddy-*`
 extension rather than dropped, and converting back restores it.
 
-The editor does not yet have a form for this OpenAPI 3.2 feature:
-
-- a schema's `xml.nodeType`, and the `xml` it belongs to
-  ([#143](https://github.com/oas-buddy/oas-buddy/issues/143))
-
-A document that uses it still opens, validates and saves with it unchanged. You just
-cannot edit it in a form yet.
+The editor has forms for all OpenAPI 3.2 features.
 
 ## Swagger 2.0
 

@@ -15,7 +15,7 @@ import tools.jackson.databind.node.ObjectNode;
  * reads as empty and is {@link #isEditable() not editable}: writing would replace it, and the
  * editor never rewrites what it cannot show.
  */
-public final class ExternalDocs extends OptionalObject {
+public final class ExternalDocs extends UrlObject {
 
     public ExternalDocs(ObjectNode parent) {
         super(parent, "externalDocs");
