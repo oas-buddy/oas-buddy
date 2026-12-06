@@ -10,7 +10,7 @@ import tools.jackson.databind.node.ObjectNode;
  * {@code url} there. Both are editable; a document carrying both, or an identifier in 3.0, is left
  * for validation to report rather than repaired here.
  */
-public final class License extends OptionalObject {
+public final class License extends UrlObject {
 
     License(ObjectNode parent) {
         super(parent, "license");

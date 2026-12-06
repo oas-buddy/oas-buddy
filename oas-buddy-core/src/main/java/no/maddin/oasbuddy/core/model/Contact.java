@@ -6,7 +6,7 @@ import tools.jackson.databind.node.ObjectNode;
  * {@code info.contact}. Taken through {@code info} so reading never adds an empty {@code contact},
  * and clearing every field removes it again; see {@link OptionalObject}.
  */
-public final class Contact extends OptionalObject {
+public final class Contact extends UrlObject {
 
     Contact(ObjectNode parent) {
         super(parent, "contact");

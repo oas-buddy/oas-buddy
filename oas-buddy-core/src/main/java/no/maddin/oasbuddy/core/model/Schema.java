@@ -71,6 +71,11 @@ public final class Schema {
         return new ExternalDocs(node);
     }
 
+    /** The {@code xml}. A read never adds it. */
+    public Xml getXml() {
+        return new Xml(node);
+    }
+
     /** The {@code discriminator}. A read never adds it. */
     public Discriminator getDiscriminator() {
         return new Discriminator(node);
