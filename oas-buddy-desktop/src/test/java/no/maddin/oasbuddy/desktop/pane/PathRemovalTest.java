@@ -3,6 +3,7 @@ package no.maddin.oasbuddy.desktop.pane;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.OasDocument;
 import no.maddin.oasbuddy.core.model.HttpMethod;
+import no.maddin.oasbuddy.core.model.OperationMethod;
 import no.maddin.oasbuddy.core.model.PathItem;
 import org.junit.jupiter.api.Test;
 
@@ -93,7 +94,8 @@ class PathRemovalTest {
     void removesOnlyTheChosenOperation() {
         OasDocument document = petstore();
 
-        PathRemoval.removeOperation(document, "/pets", HttpMethod.GET, (question, details) -> true, () -> { });
+        PathRemoval.removeOperation(document, "/pets", OperationMethod.of(HttpMethod.GET),
+                (question, details) -> true, () -> { });
 
         PathItem pets = document.getPaths().getPathItem("/pets");
         assertEquals(List.of(HttpMethod.POST), List.copyOf(pets.getOperations().keySet()));
@@ -104,7 +106,8 @@ class PathRemovalTest {
     void keepsTheOperationWhenDeclined() {
         OasDocument document = petstore();
 
-        PathRemoval.removeOperation(document, "/pets", HttpMethod.GET, (question, details) -> false, () -> { });
+        PathRemoval.removeOperation(document, "/pets", OperationMethod.of(HttpMethod.GET),
+                (question, details) -> false, () -> { });
 
         assertTrue(document.getPaths().getPathItem("/pets").getOperations().containsKey(HttpMethod.GET));
     }
@@ -114,7 +117,7 @@ class PathRemovalTest {
         OasDocument document = petstore();
         List<String> asked = new ArrayList<>();
 
-        PathRemoval.removeOperation(document, "/pets", HttpMethod.GET, (question, details) -> {
+        PathRemoval.removeOperation(document, "/pets", OperationMethod.of(HttpMethod.GET), (question, details) -> {
             asked.add(question + "\n" + details);
             return false;
         }, () -> { });
@@ -130,7 +133,7 @@ class PathRemovalTest {
         document.getPaths().addPath("/bare").addOperation(HttpMethod.DELETE);
         List<String> asked = new ArrayList<>();
 
-        PathRemoval.removeOperation(document, "/bare", HttpMethod.DELETE, (question, details) -> {
+        PathRemoval.removeOperation(document, "/bare", OperationMethod.of(HttpMethod.DELETE), (question, details) -> {
             asked.add(question + "|" + details);
             return false;
         }, () -> { });

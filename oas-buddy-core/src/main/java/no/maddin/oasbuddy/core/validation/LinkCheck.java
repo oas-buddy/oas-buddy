@@ -8,7 +8,7 @@ import no.maddin.oasbuddy.core.model.Callbacks;
 import no.maddin.oasbuddy.core.model.ComponentCallbacks;
 import no.maddin.oasbuddy.core.model.ComponentLinks;
 import no.maddin.oasbuddy.core.model.ComponentResponses;
-import no.maddin.oasbuddy.core.model.HttpMethod;
+import no.maddin.oasbuddy.core.model.OperationNodes;
 import no.maddin.oasbuddy.core.model.Operation;
 import no.maddin.oasbuddy.core.model.ResponseLinks;
 
@@ -64,14 +64,13 @@ final class LinkCheck {
 
     /** Operations inside callbacks count too: a link may target one by its id. */
     private static void collectItemIds(JsonNode pathItem, Set<String> ids) {
-        for (HttpMethod method : HttpMethod.values()) {
-            if (pathItem.path(method.fieldName()) instanceof ObjectNode operation) {
-                String id = operation.path(Operation.OPERATION_ID).asString(null);
-                if (id != null) {
-                    ids.add(id);
-                }
-                collectCallbackIds(operation.path(Callbacks.FIELD), ids);
+        for (OperationNodes.OperationNode each : OperationNodes.of(pathItem)) {
+            ObjectNode operation = each.node();
+            String id = operation.path(Operation.OPERATION_ID).asString(null);
+            if (id != null) {
+                ids.add(id);
             }
+            collectCallbackIds(operation.path(Callbacks.FIELD), ids);
         }
     }
 
@@ -99,12 +98,13 @@ final class LinkCheck {
         }
 
         void pathItem(JsonNode pathItem, List<String> location) {
-            for (HttpMethod method : HttpMethod.values()) {
-                if (pathItem.path(method.fieldName()) instanceof ObjectNode operation) {
-                    List<String> at = with(location, method.fieldName());
-                    responses(operation.path(Operation.RESPONSES), with(at, Operation.RESPONSES));
-                    callbacks(operation.path(Callbacks.FIELD), with(at, Callbacks.FIELD));
+            for (OperationNodes.OperationNode operation : OperationNodes.of(pathItem)) {
+                List<String> at = location;
+                for (String segment : operation.segments()) {
+                    at = with(at, segment);
                 }
+                responses(operation.node().path(Operation.RESPONSES), with(at, Operation.RESPONSES));
+                callbacks(operation.node().path(Callbacks.FIELD), with(at, Callbacks.FIELD));
             }
         }
 

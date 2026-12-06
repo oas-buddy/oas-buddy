@@ -4,6 +4,7 @@ import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.JsonNodes;
 
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class PathItem {
@@ -49,6 +50,36 @@ public final class PathItem {
             }
         }
         return operations;
+    }
+
+    /** OAS 3.2's custom methods. */
+    public AdditionalOperations getAdditionalOperations() {
+        return new AdditionalOperations(node);
+    }
+
+    /**
+     * Every operation: the fixed fields in {@link HttpMethod} order, then the custom methods in
+     * document order. What anything asking "which operations are there" should iterate.
+     */
+    public Map<OperationMethod, Operation> allOperations() {
+        Map<OperationMethod, Operation> operations = new LinkedHashMap<>();
+        getOperations().forEach((method, operation) -> operations.put(OperationMethod.of(method), operation));
+        AdditionalOperations additional = getAdditionalOperations();
+        for (String name : additional.names()) {
+            Operation operation = additional.get(name);
+            if (operation != null) {
+                operations.put(OperationMethod.additional(name), operation);
+            }
+        }
+        return operations;
+    }
+
+    public void removeOperation(OperationMethod method) {
+        if (method.isAdditional()) {
+            getAdditionalOperations().remove(method.custom());
+        } else {
+            removeOperation(method.standard());
+        }
     }
 
     public Operation getOperation(HttpMethod method) {

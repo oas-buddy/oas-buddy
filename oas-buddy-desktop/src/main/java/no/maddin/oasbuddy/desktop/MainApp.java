@@ -9,7 +9,7 @@ import no.maddin.oasbuddy.core.document.EditorConfigFormat;
 import no.maddin.oasbuddy.core.document.FormatOptions;
 import no.maddin.oasbuddy.core.document.OasDocument;
 import no.maddin.oasbuddy.core.document.OasVersion;
-import no.maddin.oasbuddy.core.model.HttpMethod;
+import no.maddin.oasbuddy.core.model.OperationMethod;
 import no.maddin.oasbuddy.core.model.Operation;
 import no.maddin.oasbuddy.core.model.PathItem;
 import no.maddin.oasbuddy.core.model.Webhooks;
@@ -451,12 +451,14 @@ public class MainApp extends Application {
                     () -> PathItemPane.build(document, path, this::refreshOutline, this::renamePath,
                             replaceConfirmation, () -> removePath(path), method -> removeOperation(path, method))));
             // a path whose value is not an object has no operations to list; its node still shows
-            var operations = pathItem == null ? java.util.Map.<HttpMethod, Operation>of() : pathItem.getOperations();
+            var operations = pathItem == null
+                    ? java.util.Map.<OperationMethod, Operation>of()
+                    : pathItem.allOperations();
             for (var entry : operations.entrySet()) {
-                HttpMethod method = entry.getKey();
+                OperationMethod method = entry.getKey();
                 Operation operation = entry.getValue();
                 Supplier<List<String>> schemaNames = () -> document.getComponents().getSchemas().names();
-                pathNode.getChildren().add(new TreeItem<>(new OutlineNode(method.name(),
+                pathNode.getChildren().add(new TreeItem<>(new OutlineNode(method.label(),
                         () -> OperationPane.build(operation, schemaNames,
                                 TagCatalog.of(document), SecuritySchemeCatalog.of(document),
                                 ComponentCatalog.of(document), replaceConfirmation,
@@ -586,7 +588,7 @@ public class MainApp extends Application {
                 () -> refreshAndSelect(PATHS));
     }
 
-    private void removeOperation(String path, HttpMethod method) {
+    private void removeOperation(String path, OperationMethod method) {
         PathRemoval.removeOperation(document, path, method, confirmation,
                 () -> refreshAndSelect(PATHS, path));
     }

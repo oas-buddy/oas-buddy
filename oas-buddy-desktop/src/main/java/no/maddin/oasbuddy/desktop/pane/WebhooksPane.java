@@ -69,7 +69,7 @@ public final class WebhooksPane {
             return;
         }
         PathItem pathItem = webhooks.get(name);
-        boolean hasOperations = pathItem != null && !pathItem.getOperations().isEmpty();
+        boolean hasOperations = pathItem != null && !pathItem.allOperations().isEmpty();
         if (hasOperations && !confirmation.confirm("Remove webhook \"" + name + "\"?",
                 PathRemoval.describeOperations(pathItem))) {
             return;

@@ -85,7 +85,7 @@ final class CallbackExpressions {
         removeButton.getStyleClass().addAll(Styles.DANGER, Styles.BUTTON_OUTLINED, Styles.SMALL, REMOVE_CLASS);
         removeButton.setOnAction(e -> {
             // a path item with no operations has nothing to lose; one that is not an object likewise
-            if (pathItem == null || pathItem.getOperations().isEmpty()
+            if (pathItem == null || pathItem.allOperations().isEmpty()
                     || confirmation.confirm("Remove expression \"" + expression + "\"?",
                             PathRemoval.describeOperations(pathItem))) {
                 callback.remove(expression);

@@ -24,13 +24,9 @@ OAS Buddy edits and validates OpenAPI 3.0, 3.1 and 3.2. **Document → Convert t
 between them. Anything the target version cannot express is kept as an `x-oasbuddy-*`
 extension rather than dropped, and converting back restores it.
 
-The editor does not yet have forms for these OpenAPI 3.2 features:
-
-- the `QUERY` operation and `additionalOperations` ([#130](https://github.com/oas-buddy/oas-buddy/issues/130))
-- the encodings of streaming and multipart media types: `itemEncoding` and `prefixEncoding`
-
-A document that uses them still opens, validates and saves with them unchanged. You just
-cannot edit them in a form yet.
+The editor does not yet have a form for one OpenAPI 3.2 feature: the encodings of streaming
+and multipart media types, `itemEncoding` and `prefixEncoding`. A document that uses them still
+opens, validates and saves with them unchanged. You just cannot edit them in a form yet.
 
 ## Swagger 2.0
 
