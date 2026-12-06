@@ -169,6 +169,39 @@ class ReferenceCheckTest {
                 """).isEmpty());
     }
 
+    /** OAS 3.2: a {@code content} entry may refer to {@code components.mediaTypes}. */
+    @Test
+    void aDanglingMediaTypeReferenceIsReportedOnceAndOneThatResolvesIsNot() {
+        String document = """
+                openapi: 3.2.0
+                info:
+                  title: t
+                  version: '1'
+                paths:
+                  /pets:
+                    get:
+                      responses:
+                        '200':
+                          description: ok
+                          content:
+                            application/json:
+                              $ref: '#/components/mediaTypes/PetList'
+                            application/jsonl:
+                              $ref: '#/components/mediaTypes/Missing'
+                components:
+                  mediaTypes:
+                    PetList:
+                      schema:
+                        type: array
+                """;
+
+        List<String> messages = validator.validate(document).messages().stream()
+                .map(ValidationMessage::message).toList();
+
+        assertEquals(List.of("Reference #/components/mediaTypes/Missing does not resolve"
+                + " (at paths → /pets → get → responses → 200 → content → application/jsonl)"), messages);
+    }
+
     private List<String> messages(String body) {
         return validator.validate(document(body)).messages().stream()
                 .map(ValidationMessage::message)

@@ -39,6 +39,7 @@ final class ContentEditor {
 
     static final String SCHEMA_CLASS = "media-type-schema";
     static final String ITEM_SCHEMA_CLASS = "media-type-item-schema";
+    static final String SOURCE_CLASS = "media-type-source";
 
     private ContentEditor() {
     }
@@ -117,6 +118,26 @@ final class ContentEditor {
             return notEditableSection(header);
         }
 
+        VBox section = new VBox(8, header);
+        if (FormFields.offers(catalog.version(), OasVersion.V3_2, media.isReference())) {
+            section.getChildren().add(sourceRow(content, mediaType, media, catalog, confirmation, refresh));
+        }
+        if (!media.isReference()) {
+            section.getChildren().add(form(media, schemaNames, catalog, confirmation, refresh));
+        }
+        section.getStyleClass().addAll("media-type", Styles.BORDERED);
+        section.setStyle("-fx-padding: 8;");
+        return section;
+    }
+
+    /**
+     * The fields of an inline media type: description (3.2), schema, item schema (3.2), example and
+     * named examples. Shared with the component editor {@link MediaTypePane}.
+     *
+     * @param refresh rebuilds whatever holds the form, after a change to its named examples
+     */
+    static GridPane form(MediaType media, Supplier<List<String>> schemaNames, ComponentCatalog catalog,
+                         RemovalConfirmation confirmation, Runnable refresh) {
         GridPane grid = FormFields.grid();
         int row = 0;
         if (FormFields.offers(catalog.version(), OasVersion.V3_2, media.getDescription() != null)) {
@@ -131,11 +152,39 @@ final class ContentEditor {
         }
         grid.addRow(row++, new Label("Example"), exampleField(media));
         grid.addRow(row, new Label("Examples"), ExamplesEditor.build(media.getExamples(), () -> typeOf(media), catalog, confirmation, refresh));
+        return grid;
+    }
 
-        VBox section = new VBox(8, header, grid);
-        section.getStyleClass().addAll("media-type", Styles.BORDERED);
-        section.setStyle("-fx-padding: 8;");
-        return section;
+    /**
+     * Inline or {@code → Name} of {@code components.mediaTypes} (OAS 3.2), switched in place. A
+     * reference this editor cannot follow (external, or to another section) is shown as its raw
+     * {@code $ref}, read-only.
+     */
+    private static Node sourceRow(Content content, String mediaType, MediaType media, ComponentCatalog catalog,
+                                  RemovalConfirmation confirmation, Runnable refresh) {
+        Label label = new Label("Defined");
+        if (media.isReference() && media.getReferencedMediaTypeName() == null) {
+            Label raw = new Label("$ref: " + media.getRef());
+            raw.getStyleClass().add(SOURCE_CLASS);
+            return new HBox(8, label, raw);
+        }
+        SourceChoice current = media.isReference()
+                ? new SourceChoice(media.getReferencedMediaTypeName())
+                : SourceChoice.INLINE;
+        ComboBox<SourceChoice> picker = SourceChoice.picker(SOURCE_CLASS, current, catalog.mediaTypeNames(),
+                was -> content.defineInline(mediaType, catalog.mediaType(was)),
+                to -> {
+                    if (!media.isReference() && !media.isEmpty() && !confirmation.confirm(
+                            "Replace the inline " + mediaType + " media type with a reference to \"" + to + "\"?",
+                            "Its schema and examples are defined only here, and will be discarded.")) {
+                        return false;
+                    }
+                    content.referTo(mediaType, to);
+                    return true;
+                }, refresh);
+        HBox row = new HBox(8, label, picker);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
     }
 
     /** A media type whose value is not an object: named and removable, otherwise left as loaded. */

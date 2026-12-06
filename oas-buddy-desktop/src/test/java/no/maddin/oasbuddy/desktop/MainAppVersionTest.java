@@ -20,6 +20,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The window title names the document's version; File → New lets the user pick one. */
 class MainAppVersionTest extends ApplicationTest {
@@ -122,6 +123,63 @@ class MainAppVersionTest extends ApplicationTest {
 
         interact(() -> lookup("#delete-webhook").queryButton().fire());
         assertEquals(List.of("first", "third"), childrenOf("Webhooks"));
+    }
+
+    @Test
+    void aMediaTypesNodeIsShownFrom32On() {
+        interact(() -> app.newDocument(OasVersion.V3_1));
+        assertFalse(outlineLabels().contains("Media Types"), outlineLabels()::toString);
+
+        interact(() -> app.newDocument(OasVersion.V3_2));
+
+        assertEquals("Media Types", outlineLabels().get(outlineLabels().indexOf("Callbacks") + 1));
+        assertFalse(app.getDocument().getRoot().has("components"), "showing the node adds nothing");
+    }
+
+    /** Adding, editing and removing a reusable media type, with the removal naming who refers to it. */
+    @Test
+    void aReusableMediaTypeIsAddedEditedAndRemoved() {
+        interact(() -> app.newDocument(OasVersion.V3_2));
+        List<String> asked = new java.util.ArrayList<>();
+        app.setConfirmation((question, details) -> {
+            asked.add(question + " " + details);
+            return true;
+        });
+        interact(() -> {
+            app.getDocument().getPaths().addPath("/pets").addOperation(HttpMethod.GET).getResponses()
+                    .addResponse("200").getContent().referTo("application/json", "PetList");
+            app.refreshOutline();
+        });
+        TreeView<Object> outline = lookup(".tree-view").query();
+        interact(() -> outline.getSelectionModel().select(outlineItem("Media Types")));
+        interact(() -> {
+            lookup("#new-media-type-name").queryAs(TextField.class).setText("PetList");
+            lookup("#add-component-media-type").queryButton().fire();
+        });
+        assertEquals(List.of("PetList"), childrenOf("Media Types"));
+
+        selectOutline("Media Types", "PetList");
+        interact(() -> lookup(".media-type-description").queryAs(TextField.class).setText("Pets, as a list"));
+        assertEquals("Pets, as a list",
+                app.getDocument().getComponents().getMediaTypes().get("PetList").getDescription());
+
+        interact(() -> lookup("#delete-media-type").queryButton().fire());
+        assertEquals(List.of(), childrenOf("Media Types"));
+        assertEquals(1, asked.size());
+        assertTrue(asked.getFirst().startsWith("Remove media type \"PetList\"?"), asked::toString);
+        assertTrue(asked.getFirst().contains("content → application/json"), asked::toString);
+    }
+
+    /** The outline never hides what is in the file: a 3.1 document carrying reusable media types shows them. */
+    @Test
+    void a31DocumentCarryingMediaTypesShowsThem() {
+        interact(() -> {
+            app.newDocument(OasVersion.V3_1);
+            app.getDocument().getComponents().getMediaTypes().add("PetList");
+            app.refreshOutline();
+        });
+
+        assertEquals(List.of("PetList"), childrenOf("Media Types"));
     }
 
     private List<String> outlineLabels() {

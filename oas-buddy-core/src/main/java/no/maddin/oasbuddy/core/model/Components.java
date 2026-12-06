@@ -38,6 +38,11 @@ public final class Components {
         return new ComponentCallbacks(node.child(ComponentCallbacks.SECTION));
     }
 
+    /** OAS 3.2: reusable media type objects. */
+    public ComponentMediaTypes getMediaTypes() {
+        return new ComponentMediaTypes(node.child(ComponentMediaTypes.SECTION));
+    }
+
     public SecuritySchemes getSecuritySchemes() {
         return new SecuritySchemes(node.child("securitySchemes"));
     }

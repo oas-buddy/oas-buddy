@@ -1,13 +1,13 @@
 package no.maddin.oasbuddy.core.model;
 
 import tools.jackson.databind.node.ObjectNode;
-import no.maddin.oasbuddy.core.document.JsonNodes;
 
 import java.util.List;
 
 /**
  * The {@code content} map of a request body or response: media type → {@link MediaType}, in
- * document order.
+ * document order. From OAS 3.2 an entry may be a reference to {@code components.mediaTypes}
+ * ({@link #referTo} / {@link #defineInline}, in place).
  *
  * <p>Takes the parent and reads lazily, so showing a response never grows a {@code content} it did
  * not have. Removing the last media type takes the {@code content} key out with it rather than
@@ -16,48 +16,14 @@ import java.util.List;
  * is required there — and that is deliberately left for validation to report rather than kept as
  * an empty object that only looks more valid.
  */
-public final class Content {
-
-    private static final String FIELD = "content";
-
-    private final ObjectNode parent;
+public final class Content extends ReferableObjects<MediaType> {
 
     public Content(ObjectNode parent) {
-        this.parent = parent;
+        super(parent, "content", ComponentMediaTypes.SECTION, MediaType::new, MediaType::node);
     }
 
+    /** Every media type, in document order; the same as {@link #names()}. */
     public List<String> mediaTypes() {
-        return JsonNodes.fieldNames(parent.get(FIELD));
-    }
-
-    /** The media type if present, otherwise {@code null}. Reads only. */
-    public MediaType get(String mediaType) {
-        return parent.get(FIELD) instanceof ObjectNode content
-                && content.get(mediaType) instanceof ObjectNode mediaTypeNode
-                ? new MediaType(mediaTypeNode)
-                : null;
-    }
-
-    /** The media type, adding it (at the end) and {@code content} if absent. */
-    public MediaType add(String mediaType) {
-        return new MediaType(JsonNodes.objectChild(JsonNodes.objectChild(parent, FIELD), mediaType));
-    }
-
-    public void remove(String mediaType) {
-        if (parent.get(FIELD) instanceof ObjectNode content) {
-            content.remove(mediaType);
-            if (content.isEmpty()) {
-                parent.remove(FIELD);
-            }
-        }
-    }
-
-    /**
-     * Renames a media type in place, keeping its position and everything under it.
-     *
-     * @return {@code false}, changing nothing, on a blank, absent, unchanged or colliding name
-     */
-    public boolean rename(String from, String to) {
-        return parent.get(FIELD) instanceof ObjectNode content && JsonNodes.renameField(content, from, to);
+        return names();
     }
 }
