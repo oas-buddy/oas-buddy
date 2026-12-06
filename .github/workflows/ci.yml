@@ -30,9 +30,9 @@ jobs:
           java-version: '25'
           cache: maven
 
-      - name: Install Xvfb (for JavaFX/TestFX tests)
-        run: sudo apt-get update && sudo apt-get install -y xvfb
-
+      # The desktop module's TestFX tests need a display: xvfb-run provides one. Xvfb comes with the
+      # ubuntu-24.04 runner image, so nothing is installed here.
+      #
       # verify rather than test: it also writes the JaCoCo coverage report Sonar reads.
       #
       # -U is load-bearing, not habit. When a download fails transiently, the resolver records the
