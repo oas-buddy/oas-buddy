@@ -11,10 +11,14 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OasVersionTest {
 
@@ -37,6 +41,7 @@ class OasVersionTest {
             "openapi: 3.0.4,      V3_0",
             "openapi: 3.1.0,      V3_1",
             "openapi: 3.1.1,      V3_1",
+            "openapi: 3.2.0,      V3_2",
     })
     void theVersionKeyDecides(String yaml, OasVersion expected) {
         assertEquals(Optional.of(expected), detect(yaml));
@@ -47,6 +52,7 @@ class OasVersionTest {
     @CsvSource({
             "openapi: 3.0, V3_0",
             "openapi: 3.1, V3_1",
+            "openapi: 3.2, V3_2",
     })
     void aVersionWrittenAsANumberIsStillRecognized(String yaml, OasVersion expected) {
         assertEquals(Optional.of(expected), detect(yaml));
@@ -55,7 +61,8 @@ class OasVersionTest {
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
             "info: {title: t}",
-            "openapi: 3.2.0",
+            "openapi: 3.3.0",
+            "openapi: 4.0.0",
             "openapi: 2.0",
             "openapi: 3.10.0",
             "openapi: 3.0x",
@@ -74,6 +81,25 @@ class OasVersionTest {
         OasDocument v31 = OasDocument.newDocument(DocumentFormat.JSON, OasVersion.V3_1);
         assertEquals("3.1.0", v31.getOpenApiVersion());
         assertEquals(Optional.of(OasVersion.V3_1), v31.getVersion());
+        OasDocument v32 = OasDocument.newDocument(DocumentFormat.YAML, OasVersion.V3_2);
+        assertEquals("3.2.0", v32.getOpenApiVersion());
+        assertEquals(Optional.of(OasVersion.V3_2), v32.getVersion());
+    }
+
+    /** What 3.1 introduced stays in 3.2: the version checks ask "at least", not "exactly". */
+    @Test
+    void isAtLeastFollowsTheOrderOfTheVersions() {
+        assertTrue(OasVersion.V3_2.isAtLeast(OasVersion.V3_1));
+        assertTrue(OasVersion.V3_1.isAtLeast(OasVersion.V3_1));
+        assertTrue(OasVersion.V3_1.isAtLeast(OasVersion.V3_0));
+        assertFalse(OasVersion.V3_0.isAtLeast(OasVersion.V3_1));
+        assertFalse(OasVersion.V3_1.isAtLeast(OasVersion.V3_2));
+    }
+
+    @Test
+    void labelsNameTheVersion() {
+        assertEquals(List.of("OpenAPI 3.0", "OpenAPI 3.1", "OpenAPI 3.2"),
+                Arrays.stream(OasVersion.values()).map(OasVersion::label).toList());
     }
 
     /** OAS Buddy 3 does not open Swagger 2.0; the message points at OAS Buddy 2.x, which converts it. */

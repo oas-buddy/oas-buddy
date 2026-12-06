@@ -18,7 +18,8 @@ import java.util.regex.Pattern;
  */
 public enum OasVersion {
     V3_0("openapi", Pattern.compile("3\\.0(\\.\\d+.*)?"), "3.0.3", "OpenAPI 3.0"),
-    V3_1("openapi", Pattern.compile("3\\.1(\\.\\d+.*)?"), "3.1.0", "OpenAPI 3.1");
+    V3_1("openapi", Pattern.compile("3\\.1(\\.\\d+.*)?"), "3.1.0", "OpenAPI 3.1"),
+    V3_2("openapi", Pattern.compile("3\\.2(\\.\\d+.*)?"), "3.2.0", "OpenAPI 3.2");
 
     /** What a person is told when they try to open or validate a Swagger 2.0 document. */
     public static final String SWAGGER_20_NOT_SUPPORTED = "Swagger 2.0 is no longer supported."
@@ -67,6 +68,15 @@ public enum OasVersion {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * Whether this version is {@code other} or a later one. The constants are declared oldest first,
+     * and a feature a version introduces stays in every later one: {@code isAtLeast(V3_1)} is "has
+     * webhooks, JSON Schema 2020-12 types, numeric exclusive bounds" — true for 3.2 as well.
+     */
+    public boolean isAtLeast(OasVersion other) {
+        return compareTo(other) >= 0;
     }
 
     /**

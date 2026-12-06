@@ -97,7 +97,7 @@ public enum Constraint {
      * a pair whose values are both numbers can be compared.
      */
     public static List<List<Constraint>> ranges(OasVersion version) {
-        if (version != OasVersion.V3_1) {
+        if (!version.isAtLeast(OasVersion.V3_1)) {
             return RANGES;
         }
         return Stream.concat(RANGES.stream(), NUMERIC_EXCLUSIVE_RANGES.stream()).toList();
@@ -122,7 +122,7 @@ public enum Constraint {
 
     /** What this constraint's value is in a document of the given version. */
     public Kind kind(OasVersion version) {
-        return version == OasVersion.V3_1 ? oas31Kind : kind;
+        return version.isAtLeast(OasVersion.V3_1) ? oas31Kind : kind;
     }
 
     /** Whether a value in a document of the given version is of this constraint's kind. */

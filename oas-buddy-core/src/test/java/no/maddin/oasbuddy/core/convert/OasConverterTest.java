@@ -121,7 +121,7 @@ class OasConverterTest {
 
     @Test
     void aDocumentWithoutAKnownVersionIsRefused() {
-        OasDocument unknown = read("openapi: 3.2.0\ninfo: {}\npaths: {}\n");
+        OasDocument unknown = read("openapi: 3.3.0\ninfo: {}\npaths: {}\n");
 
         assertThrows(IllegalArgumentException.class, () -> converter.convert(unknown, OasVersion.V3_1));
     }

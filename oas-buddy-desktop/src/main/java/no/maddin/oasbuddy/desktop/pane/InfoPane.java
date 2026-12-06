@@ -19,11 +19,11 @@ public final class InfoPane {
     }
 
     public static Node build(Info info, ExternalDocs externalDocs, OasVersion version) {
-        boolean v31 = version == OasVersion.V3_1;
+        boolean since31 = version.isAtLeast(OasVersion.V3_1);
         GridPane general = FormFields.grid();
         int row = 0;
         FormFields.textRow(general, row++, "Title", info::getTitle, info::setTitle);
-        if (v31 || info.getSummary() != null) {
+        if (since31 || info.getSummary() != null) {
             FormFields.textRow(general, row++, "Summary", info::getSummary, info::setSummary);
         }
         FormFields.textRow(general, row++, "Version", info::getVersion, info::setVersion);
@@ -38,7 +38,7 @@ public final class InfoPane {
         GridPane license = FormFields.grid();
         FormFields.textRow(license, 0, "Name", () -> info.getLicense().getName(), v -> info.getLicense().setName(v));
         FormFields.textRow(license, 1, "Url", () -> info.getLicense().getUrl(), v -> info.getLicense().setUrl(v));
-        if (v31 || info.getLicense().getIdentifier() != null) {
+        if (since31 || info.getLicense().getIdentifier() != null) {
             FormFields.textRow(license, 2, "SPDX identifier", () -> info.getLicense().getIdentifier(),
                     v -> info.getLicense().setIdentifier(v));
         }

@@ -41,11 +41,12 @@ class MainAppVersionTest extends ApplicationTest {
     }
 
     @Test
-    void fileNewOffers30FirstThen31() {
-        assertEquals(List.of("OpenAPI 3.0", "OpenAPI 3.1"),
+    void fileNewOffersEveryVersionOldestFirst() {
+        assertEquals(List.of("OpenAPI 3.0", "OpenAPI 3.1", "OpenAPI 3.2"),
                 newMenu().getItems().stream().map(MenuItem::getText).toList());
         assertEquals("Shortcut+N", newMenu().getItems().getFirst().getAccelerator().getName());
         assertNull(newMenu().getItems().get(1).getAccelerator(), "3.0 is the default; only it has the shortcut");
+        assertNull(newMenu().getItems().get(2).getAccelerator());
     }
 
     @Test
@@ -55,6 +56,11 @@ class MainAppVersionTest extends ApplicationTest {
         assertEquals(Optional.of(OasVersion.V3_1), app.getDocument().getVersion());
         assertEquals("3.1.0", app.getDocument().getOpenApiVersion());
         assertEquals("Untitled (OpenAPI 3.1) — OAS Buddy", stage.getTitle());
+
+        interact(() -> newMenu().getItems().get(2).fire());
+
+        assertEquals("3.2.0", app.getDocument().getOpenApiVersion());
+        assertEquals("Untitled (OpenAPI 3.2) — OAS Buddy", stage.getTitle());
 
         interact(() -> newMenu().getItems().getFirst().fire());
 
@@ -71,10 +77,14 @@ class MainAppVersionTest extends ApplicationTest {
     }
 
     @Test
-    void aWebhooksNodeIsShownFor31Only() {
+    void aWebhooksNodeIsShownFrom31On() {
         assertFalse(outlineLabels().contains("Webhooks"), outlineLabels()::toString);
 
         interact(() -> app.newDocument(OasVersion.V3_1));
+
+        assertEquals("Webhooks", outlineLabels().get(outlineLabels().indexOf("Paths") + 1));
+
+        interact(() -> app.newDocument(OasVersion.V3_2));
 
         assertEquals("Webhooks", outlineLabels().get(outlineLabels().indexOf("Paths") + 1));
         assertFalse(app.getDocument().getRoot().has("webhooks"), "showing the node adds nothing");

@@ -243,13 +243,17 @@ public class MainApp extends Application {
     }
 
     private MenuBar buildMenuBar(boolean darkTheme) {
-        // 3.0 comes first and takes the shortcut: it is the default, as for the document shown on start.
-        MenuItem new30 = new MenuItem(OasVersion.V3_0.label());
-        new30.setAccelerator(new KeyCodeCombination(KeyCode.N, KeyCombination.SHORTCUT_DOWN));
-        new30.setOnAction(e -> newDocument(OasVersion.V3_0));
-        MenuItem new31 = new MenuItem(OasVersion.V3_1.label());
-        new31.setOnAction(e -> newDocument(OasVersion.V3_1));
-        Menu newMenu = new Menu("New", null, new30, new31);
+        // One entry per version, oldest first. 3.0 takes the shortcut: it is the default, as for the
+        // document shown on start.
+        Menu newMenu = new Menu("New");
+        for (OasVersion version : OasVersion.values()) {
+            MenuItem item = new MenuItem(version.label());
+            item.setOnAction(e -> newDocument(version));
+            if (version == OasVersion.V3_0) {
+                item.setAccelerator(new KeyCodeCombination(KeyCode.N, KeyCombination.SHORTCUT_DOWN));
+            }
+            newMenu.getItems().add(item);
+        }
 
         MenuItem open = new MenuItem("Open...");
         open.setOnAction(e -> openFile());
@@ -549,9 +553,9 @@ public class MainApp extends Application {
                 () -> refreshAndSelect("Security Schemes"));
     }
 
-    /** Webhooks exist in OAS 3.1; another document shows them only if it carries the key anyway. */
+    /** Webhooks exist since OAS 3.1; a 3.0 document shows them only if it carries the key anyway. */
     private boolean showsWebhooks() {
-        return document.getVersion().orElse(null) == OasVersion.V3_1
+        return document.getVersion().map(v -> v.isAtLeast(OasVersion.V3_1)).orElse(false)
                 || document.getRoot().has(Webhooks.FIELD);
     }
 
