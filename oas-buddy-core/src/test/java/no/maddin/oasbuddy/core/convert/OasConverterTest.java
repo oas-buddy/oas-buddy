@@ -9,6 +9,7 @@ import no.maddin.oasbuddy.core.document.OasDocument;
 import no.maddin.oasbuddy.core.document.OasVersion;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -59,6 +60,14 @@ class OasConverterTest {
         }
     };
 
+    private static final ConversionStep PLAIN_3_1_TO_3_2 = new FakeStep(OasVersion.V3_1, OasVersion.V3_2) {
+        @Override
+        public List<Conflict> apply(ObjectNode root) {
+            root.put("openapi", "3.2.0");
+            return List.of(Conflict.at(List.of(), "bumped", "nothing lost"));
+        }
+    };
+
     private final OasConverter converter =
             new OasConverter(List.of(RENAMING_3_0_TO_3_1, PLAIN_3_1_TO_3_0));
 
@@ -89,6 +98,22 @@ class OasConverterTest {
                 DocumentFormat.JSON);
 
         assertEquals(DocumentFormat.JSON, converter.convert(json, OasVersion.V3_1).converted().getFormat());
+    }
+
+    @Test
+    void stepsAreChainedToReachAVersionNoSingleStepGoesTo() {
+        List<OasVersion> ran = new ArrayList<>();
+        OasConverter recording = new OasConverter(List.of(
+                recording(PLAIN_3_1_TO_3_2, ran), recording(RENAMING_3_0_TO_3_1, ran)));
+
+        ConversionResult result = recording.convert(read(DOC_3_0), OasVersion.V3_2);
+
+        assertEquals(List.of(OasVersion.V3_0, OasVersion.V3_1), ran);
+        assertEquals(OasVersion.V3_2, result.converted().getVersion().orElseThrow());
+        assertEquals(List.of(
+                new Conflict("GET /pets → summary", "renamed", "kept as title"),
+                new Conflict("document root", "bumped", "nothing lost")), result.conflicts(),
+                "every step's conflicts, in the order the steps ran");
     }
 
     @Test
@@ -166,6 +191,16 @@ class OasConverterTest {
 
     private static OasDocument read(String yaml) {
         return DocumentReader.read(yaml, DocumentFormat.YAML);
+    }
+
+    private static ConversionStep recording(ConversionStep step, List<OasVersion> ran) {
+        return new FakeStep(step.from(), step.to()) {
+            @Override
+            public List<Conflict> apply(ObjectNode root) {
+                ran.add(step.from());
+                return step.apply(root);
+            }
+        };
     }
 
     private static class FakeStep implements ConversionStep {

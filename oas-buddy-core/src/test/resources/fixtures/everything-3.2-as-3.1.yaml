@@ -1,0 +1,155 @@
+openapi: 3.1.0
+x-oasbuddy-$self: https://example.com/apis/pets
+info:
+  title: Everything 3.2
+  version: 1.0.0
+servers:
+- url: https://api.example.com
+  x-oasbuddy-name: production
+  description: The live service
+tags:
+- name: pets
+  x-oasbuddy-summary: Pets
+  description: Everything about pets
+- name: cats
+  x-oasbuddy-parent: pets
+  x-oasbuddy-kind: nav
+paths:
+  /pets:
+    parameters:
+    - name: X-Trace
+      in: header
+      x-oasbuddy-allowReserved: true
+      schema:
+        type: string
+    x-oasbuddy-parameters:
+      "0":
+        name: filter
+        in: querystring
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+    get:
+      operationId: listPets
+      parameters:
+      - name: session
+        in: cookie
+        x-oasbuddy-style: cookie
+        schema:
+          type: string
+      - name: limit
+        in: query
+        allowReserved: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          x-oasbuddy-summary: The pets
+          description: A list of pets
+          headers:
+            X-Next:
+              x-oasbuddy-allowReserved: true
+              schema:
+                type: string
+          content:
+            application/jsonl:
+              x-oasbuddy-description: One pet per line
+              x-oasbuddy-itemSchema:
+                $ref: "#/components/schemas/Pet"
+            multipart/mixed:
+              x-oasbuddy-itemEncoding:
+                contentType: application/json
+              x-oasbuddy-prefixEncoding:
+              - contentType: text/plain
+            application/json:
+              x-oasbuddy-$ref: "#/components/mediaTypes/PetList"
+    x-oasbuddy-query:
+      operationId: searchPets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Matching pets
+    x-oasbuddy-additionalOperations:
+      COPY:
+        operationId: copyPets
+        responses:
+          "204":
+            description: Copied
+  /search:
+    get:
+      operationId: search
+      parameters: []
+      x-oasbuddy-parameters:
+        "0":
+          $ref: "#/components/x-oasbuddy-parameters/Search"
+      responses:
+        "200":
+          description: Results
+          content:
+            multipart/form-data:
+              encoding:
+                file:
+                  contentType: multipart/mixed
+                  x-oasbuddy-encoding:
+                    part:
+                      contentType: image/png
+components:
+  schemas:
+    Pet:
+      type: object
+      discriminator:
+        propertyName: kind
+        x-oasbuddy-defaultMapping: "#/components/schemas/Pet"
+      properties:
+        kind:
+          type: string
+        name:
+          type: string
+          xml:
+            x-oasbuddy-nodeType: attribute
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+  examples:
+    Rex:
+      summary: A dog
+      x-oasbuddy-dataValue:
+        name: Rex
+      x-oasbuddy-serializedValue: "{\"name\":\"Rex\"}"
+  x-oasbuddy-mediaTypes:
+    PetList:
+      schema:
+        type: array
+        items:
+          $ref: "#/components/schemas/Pet"
+  securitySchemes:
+    OAuth:
+      type: oauth2
+      x-oasbuddy-deprecated: true
+      x-oasbuddy-oauth2MetadataUrl: https://auth.example.com/.well-known/oauth-authorization-server
+      flows:
+        x-oasbuddy-deviceAuthorization:
+          deviceAuthorizationUrl: https://auth.example.com/device
+          tokenUrl: https://auth.example.com/token
+          scopes:
+            read: Read pets
+        clientCredentials:
+          tokenUrl: https://auth.example.com/token
+          scopes:
+            read: Read pets
+  x-oasbuddy-parameters:
+    Search:
+      name: q
+      in: querystring
+      content:
+        application/x-www-form-urlencoded:
+          schema:
+            type: object

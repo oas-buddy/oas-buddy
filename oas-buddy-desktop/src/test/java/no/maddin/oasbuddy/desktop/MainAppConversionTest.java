@@ -57,10 +57,10 @@ class MainAppConversionTest extends ApplicationTest {
 
     @Test
     void convertToOffersEveryOtherVersion() {
-        assertEquals(List.of("OpenAPI 3.1"), convertTargets());
+        assertEquals(List.of("OpenAPI 3.1", "OpenAPI 3.2"), convertTargets());
 
         interact(() -> app.newDocument(OasVersion.V3_1));
-        assertEquals(List.of("OpenAPI 3.0"), convertTargets());
+        assertEquals(List.of("OpenAPI 3.0", "OpenAPI 3.2"), convertTargets());
     }
 
     @Test
@@ -72,7 +72,7 @@ class MainAppConversionTest extends ApplicationTest {
         assertEquals(List.of(), asked);
         assertEquals(Optional.of(OasVersion.V3_1), app.getDocument().getVersion());
         assertEquals("Untitled (OpenAPI 3.1) — OAS Buddy", stage.getTitle());
-        assertEquals(List.of("OpenAPI 3.0"), convertTargets(), "the menu follows the new version");
+        assertEquals(List.of("OpenAPI 3.0", "OpenAPI 3.2"), convertTargets(), "the menu follows the new version");
     }
 
     @Test

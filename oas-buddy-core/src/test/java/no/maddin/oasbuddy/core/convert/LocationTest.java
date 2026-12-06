@@ -13,6 +13,12 @@ class LocationTest {
         assertEquals("GET /pets", Location.render(List.of("paths", "/pets", "get")));
     }
 
+    /** QUERY, which OAS 3.2 added, is a method like the others. */
+    @Test
+    void theQueryMethodIsNamedLikeTheOthers() {
+        assertEquals("QUERY /pets → responses", Location.render(List.of("paths", "/pets", "query", "responses")));
+    }
+
     @Test
     void belowAnOperationTheArrowPathContinues() {
         assertEquals("POST /pets → requestBody → content",
