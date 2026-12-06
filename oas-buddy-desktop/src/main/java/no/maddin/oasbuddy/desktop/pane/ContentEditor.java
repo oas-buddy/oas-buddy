@@ -23,8 +23,8 @@ import java.util.function.Supplier;
 
 /**
  * A request body's or response's {@code content}: one section per media type, each with its
- * schema, a single {@code example} and named {@code examples}, and a way to add further media
- * types. Replaces the fixed "Schema (application/json)" row the editor had before.
+ * schema, a single {@code example}, named {@code examples} and its encodings ({@link EncodingEditor}),
+ * and a way to add further media types. Replaces the fixed "Schema (application/json)" row the editor had before.
  *
  * <p>Nothing here carries an id: a media type and an example name are user data, and several of
  * these editors can be on screen at once (one per response). Controls carry style classes instead,
@@ -151,7 +151,10 @@ final class ContentEditor {
                     media.findItemSchema(), media::getItemSchema, media::removeItemSchema));
         }
         grid.addRow(row++, new Label("Example"), exampleField(media));
-        grid.addRow(row, new Label("Examples"), ExamplesEditor.build(media.getExamples(), () -> typeOf(media), catalog, confirmation, refresh));
+        grid.addRow(row++, new Label("Examples"),
+                ExamplesEditor.build(media.getExamples(), () -> typeOf(media), catalog, confirmation, refresh));
+        grid.add(EncodingEditor.section(media.getEncodingParts(), () -> propertyNames(media), catalog, confirmation),
+                0, row, 2, 1);
         return grid;
     }
 
@@ -226,6 +229,12 @@ final class ContentEditor {
         field.textProperty().addListener((obs, oldVal, newVal) ->
                 media.setExample(SchemaValues.parse(newVal, typeOf(media))));
         return field;
+    }
+
+    /** The schema's own properties, suggested as encoding keys; none when it is a reference or has none. */
+    private static List<String> propertyNames(MediaType media) {
+        Schema schema = media.findSchema();
+        return schema == null ? List.of() : schema.propertyNames();
     }
 
     /** The type example values are read as: the schema's, or the item schema's when there is no schema. */
