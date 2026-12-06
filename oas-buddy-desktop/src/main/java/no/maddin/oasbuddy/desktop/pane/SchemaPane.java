@@ -160,6 +160,7 @@ public final class SchemaPane {
                 FormFields.headerWithRenameAndDelete("Schema", nameField, "delete-schema", "Delete schema",
                         () -> onRemoveSchema.accept(schemaName)), grid,
                 ExternalDocsSection.build(schema.getExternalDocs()),
+                DiscriminatorSection.build(schema.getDiscriminator(), schema.propertyNames(), schemaNames, version),
                 FormFields.heading("Values"), values,
                 FormFields.heading("Constraints"), constraints.node(),
                 FormFields.heading("Properties"), properties.grid(),
