@@ -3,13 +3,13 @@ package no.maddin.oasbuddy.core.convert;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.JsonNodes;
+import no.maddin.oasbuddy.core.model.AdditionalOperations;
 import no.maddin.oasbuddy.core.model.HttpMethod;
 
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
-import java.util.stream.Stream;
 
 /**
  * Visits the OAS objects of a document by kind — path items, operations, parameters, media types,
@@ -58,10 +58,9 @@ final class OasObjects {
         void securityScheme(ObjectNode scheme, List<String> location);
     }
 
-    /** The operations of a path item: the fixed fields, and {@code query}, which OAS 3.2 added. */
-    static final List<String> OPERATIONS = Stream.concat(
-            Arrays.stream(HttpMethod.values()).map(HttpMethod::fieldName), Stream.of("query")).toList();
-    static final String ADDITIONAL_OPERATIONS = "additionalOperations";
+    /** The operations of a path item: the fixed fields, {@code query} (OAS 3.2) included. */
+    static final List<String> OPERATIONS = Arrays.stream(HttpMethod.values()).map(HttpMethod::fieldName).toList();
+    static final String ADDITIONAL_OPERATIONS = AdditionalOperations.FIELD;
 
     private static final String CONTENT = "content";
     private static final String EXAMPLES = "examples";

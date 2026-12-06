@@ -3,6 +3,7 @@ package no.maddin.oasbuddy.desktop.pane;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.OasDocument;
 import no.maddin.oasbuddy.core.model.HttpMethod;
+import no.maddin.oasbuddy.core.model.OperationMethod;
 import no.maddin.oasbuddy.core.model.PathItem;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -20,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class PathItemPaneTest extends ApplicationTest {
 
-    private final List<HttpMethod> operationRemovals = new ArrayList<>();
+    private final List<OperationMethod> operationRemovals = new ArrayList<>();
     private final List<String> pathRemovals = new ArrayList<>();
 
     @Override
@@ -45,7 +46,7 @@ class PathItemPaneTest extends ApplicationTest {
     void askingToRemoveAnOperationReportsItsMethod() {
         interact(() -> GridPanes.buttonInRowOf(operations(), "POST — createPet").fire());
 
-        assertEquals(List.of(HttpMethod.POST), operationRemovals);
+        assertEquals(List.of(OperationMethod.of(HttpMethod.POST)), operationRemovals);
     }
 
     @Test

@@ -5,7 +5,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.OasVersion;
-import no.maddin.oasbuddy.core.model.HttpMethod;
+import no.maddin.oasbuddy.core.model.OperationNodes;
 
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -54,16 +54,14 @@ final class PathParameterCheck {
         }
         Set<String> pathLevel = new LinkedHashSet<>();
         boolean pathLevelUnresolved = declared(root, pathItem.path(PARAMETERS), pathLevel);
-        for (HttpMethod method : HttpMethod.values()) {
-            if (pathItem.get(method.fieldName()) instanceof ObjectNode operation) {
-                Set<String> declared = new LinkedHashSet<>(pathLevel);
-                boolean unresolved = declared(root, operation.path(PARAMETERS), declared) || pathLevelUnresolved;
-                for (String variable : variables) {
-                    if (!declared.contains(variable) && !unresolved) {
-                        messages.add(new ValidationMessage(ValidationSeverity.ERROR,
-                                "Path parameter '" + variable + "' is not declared (at "
-                                        + method.name() + " " + path + ")"));
-                    }
+        for (OperationNodes.OperationNode operation : OperationNodes.of(pathItem)) {
+            Set<String> declared = new LinkedHashSet<>(pathLevel);
+            boolean unresolved = declared(root, operation.node().path(PARAMETERS), declared) || pathLevelUnresolved;
+            for (String variable : variables) {
+                if (!declared.contains(variable) && !unresolved) {
+                    messages.add(new ValidationMessage(ValidationSeverity.ERROR,
+                            "Path parameter '" + variable + "' is not declared (at "
+                                    + operation.method() + " " + path + ")"));
                 }
             }
         }

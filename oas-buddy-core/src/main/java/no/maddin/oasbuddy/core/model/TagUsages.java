@@ -33,9 +33,9 @@ public final class TagUsages {
                 // not an object: it has no operations, so nothing in it can use a tag
                 continue;
             }
-            for (var entry : pathItem.getOperations().entrySet()) {
+            for (var entry : pathItem.allOperations().entrySet()) {
                 if (entry.getValue().getTags().contains(tagName)) {
-                    usages.add(entry.getKey().name() + " " + path);
+                    usages.add(entry.getKey().label() + " " + path);
                 }
             }
         }

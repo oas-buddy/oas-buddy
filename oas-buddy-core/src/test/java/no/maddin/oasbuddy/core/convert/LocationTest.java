@@ -19,6 +19,15 @@ class LocationTest {
         assertEquals("QUERY /pets → responses", Location.render(List.of("paths", "/pets", "query", "responses")));
     }
 
+    /** A custom method under additionalOperations is named as written, the same way. */
+    @Test
+    void aCustomMethodIsNamedAsWritten() {
+        assertEquals("COPY /pets → responses",
+                Location.render(List.of("paths", "/pets", "additionalOperations", "COPY", "responses")));
+        assertEquals("/pets → additionalOperations",
+                Location.render(List.of("paths", "/pets", "additionalOperations")), "the map itself is no operation");
+    }
+
     @Test
     void belowAnOperationTheArrowPathContinues() {
         assertEquals("POST /pets → requestBody → content",

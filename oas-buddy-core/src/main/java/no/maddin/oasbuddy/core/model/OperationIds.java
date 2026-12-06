@@ -19,7 +19,7 @@ public final class OperationIds {
             if (pathItem == null) {
                 continue;
             }
-            for (Operation operation : pathItem.getOperations().values()) {
+            for (Operation operation : pathItem.allOperations().values()) {
                 String id = operation.getOperationId();
                 if (id != null && !id.isBlank()) {
                     ids.add(id);

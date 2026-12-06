@@ -182,6 +182,37 @@ class MainAppVersionTest extends ApplicationTest {
         assertEquals(List.of("PetList"), childrenOf("Media Types"));
     }
 
+    /** QUERY and custom methods are operations like any other: listed under their path, editable, removable. */
+    @Test
+    void queryAndCustomOperationsAreListedUnderTheirPathAndRemovable() {
+        interact(() -> app.newDocument(OasVersion.V3_2));
+        List<String> asked = new java.util.ArrayList<>();
+        app.setConfirmation((question, details) -> {
+            asked.add(question);
+            return true;
+        });
+        interact(() -> {
+            var pets = app.getDocument().getPaths().addPath("/pets");
+            pets.addOperation(HttpMethod.GET);
+            pets.getAdditionalOperations().add("COPY").setOperationId("copyPets");
+            pets.addOperation(HttpMethod.QUERY);
+            app.refreshOutline();
+        });
+        TreeItem<Object> pets = outlineItem("Paths").getChildren().stream()
+                .filter(child -> "/pets".equals(String.valueOf(child.getValue()))).findFirst().orElseThrow();
+        assertEquals(List.of("GET", "QUERY", "COPY"),
+                pets.getChildren().stream().map(child -> String.valueOf(child.getValue())).toList());
+
+        TreeView<Object> outline = lookup(".tree-view").query();
+        interact(() -> outline.getSelectionModel().select(pets.getChildren().getLast()));
+        assertTrue(lookup(".text-field").queryAllAs(TextField.class).stream()
+                .anyMatch(field -> "copyPets".equals(field.getText())), "the COPY operation's editor is shown");
+        interact(() -> lookup("#delete-operation").queryButton().fire());
+
+        assertEquals(List.of("Remove COPY /pets?"), asked);
+        assertTrue(app.getDocument().getPaths().getPathItem("/pets").getAdditionalOperations().names().isEmpty());
+    }
+
     private List<String> outlineLabels() {
         TreeView<Object> outline = lookup(".tree-view").query();
         return outline.getRoot().getChildren().stream().map(child -> String.valueOf(child.getValue())).toList();

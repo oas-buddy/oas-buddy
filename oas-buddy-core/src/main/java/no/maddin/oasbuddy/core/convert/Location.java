@@ -8,7 +8,8 @@ import java.util.Locale;
 /**
  * Renders a position in the document for a person reading a conflict list.
  *
- * <p>Inside an operation the location starts the way {@code TagUsages} names one, {@code GET /pets},
+ * <p>Inside an operation the location starts the way {@code TagUsages} names one, {@code GET /pets}
+ * (or a custom method under {@code additionalOperations}, {@code COPY /pets}),
  * and continues as the arrow path {@code ComponentReferences} uses
  * ({@code GET /pets → responses → 200}). Anywhere else it is the arrow path alone
  * ({@code components → schemas → Pet}).
@@ -39,6 +40,10 @@ public final class Location {
         if (!rest.isEmpty() && isMethod(rest.getFirst())) {
             parts.add(rest.getFirst().toUpperCase(Locale.ROOT) + " " + path);
             parts.addAll(rest.subList(1, rest.size()));
+        } else if (rest.size() > 1 && OasObjects.ADDITIONAL_OPERATIONS.equals(rest.getFirst())) {
+            // a custom method, named as written: COPY /pets
+            parts.add(rest.get(1) + " " + path);
+            parts.addAll(rest.subList(2, rest.size()));
         } else {
             parts.add(path);
             parts.addAll(rest);

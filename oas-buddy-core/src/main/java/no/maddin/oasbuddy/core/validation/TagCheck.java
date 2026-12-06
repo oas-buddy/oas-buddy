@@ -4,7 +4,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.OasVersion;
-import no.maddin.oasbuddy.core.model.HttpMethod;
+import no.maddin.oasbuddy.core.model.OperationNodes;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -63,13 +63,12 @@ final class TagCheck {
         if (!(pathItem instanceof ObjectNode pathItemNode)) {
             return;
         }
-        for (HttpMethod method : HttpMethod.values()) {
-            if (pathItemNode.get(method.fieldName()) instanceof ObjectNode operation
-                    && operation.get("tags") instanceof ArrayNode tags) {
+        for (OperationNodes.OperationNode operation : OperationNodes.of(pathItemNode)) {
+            if (operation.node().get("tags") instanceof ArrayNode tags) {
                 for (JsonNode tagNode : tags) {
                     String tag = tagNode.asString(null);
                     if (tag != null && !defined.contains(tag)) {
-                        messages.add(warning(method.name() + " " + path
+                        messages.add(warning(operation.method() + " " + path
                                 + " uses undefined tag \"" + tag + "\"."));
                     }
                 }
