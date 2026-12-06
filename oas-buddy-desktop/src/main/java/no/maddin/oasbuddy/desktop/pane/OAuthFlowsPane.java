@@ -1,6 +1,7 @@
 package no.maddin.oasbuddy.desktop.pane;
 
 import static no.maddin.oasbuddy.desktop.pane.FormFields.nullToEmpty;
+import no.maddin.oasbuddy.core.document.OasVersion;
 import no.maddin.oasbuddy.core.model.OAuthFlow;
 import no.maddin.oasbuddy.core.model.OAuthFlowUrl;
 import no.maddin.oasbuddy.core.model.OAuthFlows;
@@ -19,6 +20,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -39,22 +41,30 @@ public final class OAuthFlowsPane {
     private static final Map<OAuthFlowUrl, String> URL_LABELS = Map.of(
             OAuthFlowUrl.AUTHORIZATION_URL, "Authorization URL",
             OAuthFlowUrl.TOKEN_URL, "Token URL",
-            OAuthFlowUrl.REFRESH_URL, "Refresh URL");
+            OAuthFlowUrl.REFRESH_URL, "Refresh URL",
+            OAuthFlowUrl.DEVICE_AUTHORIZATION_URL, "Device authorization URL");
 
     private OAuthFlowsPane() {
     }
 
     /**
+     * @param version      which flows to offer: {@code deviceAuthorization} from OAS 3.2, and in any
+     *                     other document that already declares it
      * @param confirmation asked before a flow that holds something is turned off
      * @param onChanged    run after the document's structure changes, to rebuild this section;
      *                     invoked on the JavaFX thread from inside a control's listener
      */
-    public static Node build(SecurityScheme scheme, RemovalConfirmation confirmation, Runnable onChanged) {
+    public static Node build(SecurityScheme scheme, OasVersion version, RemovalConfirmation confirmation,
+                             Runnable onChanged) {
         OAuthFlows flows = scheme.getFlows();
+        List<String> offered = new ArrayList<>(OAuthFlows.flowNames(version));
+        if (!offered.contains(OAuthFlows.DEVICE_AUTHORIZATION) && flows.names().contains(OAuthFlows.DEVICE_AUTHORIZATION)) {
+            offered.add(OAuthFlows.DEVICE_AUTHORIZATION);
+        }
 
         VBox section = new VBox(14);
         section.setId("oauth-flows");
-        for (String flowName : OAuthFlows.FLOW_NAMES) {
+        for (String flowName : offered) {
             section.getChildren().add(flowBlock(flows, flowName, confirmation, onChanged));
         }
         return section;

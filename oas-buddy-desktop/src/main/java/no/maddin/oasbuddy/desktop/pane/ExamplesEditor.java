@@ -45,7 +45,13 @@ final class ExamplesEditor extends ReferableList<Example> {
         var value = ExampleForm.valueArea(example, type);
         value.setPrefRowCount(1);
         HBox.setHgrow(value, Priority.ALWAYS);
-        return List.of(ExampleForm.summaryField(example), value);
+        if (!ExampleForm.showsDataAndSerializedValue(example, catalog.version())) {
+            return List.of(ExampleForm.summaryField(example), value);
+        }
+        var dataValue = ExampleForm.dataValueArea(example, type);
+        dataValue.setPrefRowCount(1);
+        HBox.setHgrow(dataValue, Priority.ALWAYS);
+        return List.of(ExampleForm.summaryField(example), value, dataValue, ExampleForm.serializedValueField(example));
     }
 
     /** What a reference stands for, so the row says more than a component name. */

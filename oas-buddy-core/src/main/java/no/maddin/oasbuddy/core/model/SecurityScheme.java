@@ -22,6 +22,7 @@ public final class SecurityScheme {
     private static final String SCHEME = "scheme";
     private static final String BEARER_FORMAT = "bearerFormat";
     private static final String OPEN_ID_CONNECT_URL = "openIdConnectUrl";
+    private static final String OAUTH2_METADATA_URL = "oauth2MetadataUrl";
 
     /** The types this editor has a form for, in the order the type picker offers them. */
     public static final List<String> EDITABLE_TYPES = List.of("apiKey", "http", OAUTH2, "openIdConnect");
@@ -37,7 +38,7 @@ public final class SecurityScheme {
     private static final Map<String, List<String>> FIELDS_BY_TYPE = Map.of(
             "apiKey", List.of("name", "in"),
             "http", List.of(SCHEME, BEARER_FORMAT),
-            OAUTH2, List.of("flows"),
+            OAUTH2, List.of("flows", OAUTH2_METADATA_URL),
             "openIdConnect", List.of(OPEN_ID_CONNECT_URL));
 
     private final ObjectNode node;
@@ -153,5 +154,23 @@ public final class SecurityScheme {
 
     public void setOpenIdConnectUrl(String openIdConnectUrl) {
         JsonNodes.setText(node, OPEN_ID_CONNECT_URL, openIdConnectUrl);
+    }
+
+    /** Whether the scheme is deprecated (OAS 3.2); only {@code true} is written. */
+    public boolean isDeprecated() {
+        return Boolean.TRUE.equals(JsonNodes.bool(node, "deprecated"));
+    }
+
+    public void setDeprecated(boolean deprecated) {
+        JsonNodes.setBool(node, "deprecated", deprecated ? Boolean.TRUE : null);
+    }
+
+    /** Where an oauth2 scheme's authorization server publishes its metadata (OAS 3.2, RFC 8414). */
+    public String getOauth2MetadataUrl() {
+        return JsonNodes.text(node, OAUTH2_METADATA_URL);
+    }
+
+    public void setOauth2MetadataUrl(String url) {
+        JsonNodes.setText(node, OAUTH2_METADATA_URL, url);
     }
 }

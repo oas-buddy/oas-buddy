@@ -1,5 +1,6 @@
 package no.maddin.oasbuddy.desktop.pane;
 
+import no.maddin.oasbuddy.core.document.OasVersion;
 import no.maddin.oasbuddy.core.model.Content;
 import no.maddin.oasbuddy.core.model.MediaType;
 import no.maddin.oasbuddy.core.model.Schema;
@@ -114,9 +115,14 @@ final class ContentEditor {
         }
 
         GridPane grid = FormFields.grid();
-        grid.addRow(0, new Label("Schema"), schemaPicker(media, schemaNames));
-        grid.addRow(1, new Label("Example"), exampleField(media));
-        grid.addRow(2, new Label("Examples"), ExamplesEditor.build(media.getExamples(), () -> typeOf(media), catalog, confirmation, refresh));
+        int row = 0;
+        if (FormFields.offers(catalog.version(), OasVersion.V3_2, media.getDescription() != null)) {
+            grid.addRow(row++, new Label(FormFields.DESCRIPTION), FormFields.boundTextField(media.getDescription(),
+                    "what this representation is", "media-type-description", media::setDescription));
+        }
+        grid.addRow(row++, new Label("Schema"), schemaPicker(media, schemaNames));
+        grid.addRow(row++, new Label("Example"), exampleField(media));
+        grid.addRow(row, new Label("Examples"), ExamplesEditor.build(media.getExamples(), () -> typeOf(media), catalog, confirmation, refresh));
 
         VBox section = new VBox(8, header, grid);
         section.getStyleClass().addAll("media-type", Styles.BORDERED);

@@ -10,7 +10,9 @@ public enum OAuthFlowUrl {
 
     AUTHORIZATION_URL("authorizationUrl"),
     TOKEN_URL("tokenUrl"),
-    REFRESH_URL("refreshUrl");
+    REFRESH_URL("refreshUrl"),
+    /** OAS 3.2, for the {@code deviceAuthorization} flow only. */
+    DEVICE_AUTHORIZATION_URL("deviceAuthorizationUrl");
 
     private final String field;
 

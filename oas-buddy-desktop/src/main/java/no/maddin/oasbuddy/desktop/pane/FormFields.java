@@ -18,6 +18,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import no.maddin.oasbuddy.core.document.OasVersion;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -227,6 +228,15 @@ final class FormFields {
             return List.of();
         }
         return Arrays.stream(text.split(",")).map(String::strip).filter(v -> !v.isEmpty()).toList();
+    }
+
+    /**
+     * The rule for a control that only some versions have: offered for a document of version
+     * {@code since} or later, and shown for any other document that already carries the value — the
+     * form never hides what is in the file; validation reports the misplaced keyword.
+     */
+    static boolean offers(OasVersion version, OasVersion since, boolean present) {
+        return version.isAtLeast(since) || present;
     }
 
     static String nullToEmpty(String value) {

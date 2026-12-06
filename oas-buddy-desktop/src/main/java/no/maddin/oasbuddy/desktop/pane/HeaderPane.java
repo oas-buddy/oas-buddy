@@ -29,6 +29,9 @@ public final class HeaderPane {
             type.setId("header-type");
             grid.addRow(1, new Label("Type"), type);
             grid.addRow(2, new Label(""), HeaderForm.requiredBox(header));
+            if (HeaderForm.showsAllowReserved(header, ComponentCatalog.of(document).version())) {
+                grid.addRow(3, new Label(""), HeaderForm.allowReservedBox(header));
+            }
             return List.of(grid);
         });
     }

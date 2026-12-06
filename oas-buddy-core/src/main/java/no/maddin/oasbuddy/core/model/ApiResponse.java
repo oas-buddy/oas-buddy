@@ -81,4 +81,13 @@ public final class ApiResponse {
         MediaType existing = getContent().get(mediaType);
         return existing == null ? null : existing.findSchema();
     }
+
+    /** A short summary (OAS 3.2); {@code null} removes it. */
+    public String getSummary() {
+        return JsonNodes.text(node, "summary");
+    }
+
+    public void setSummary(String summary) {
+        JsonNodes.setText(node, "summary", summary);
+    }
 }

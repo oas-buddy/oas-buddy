@@ -3,6 +3,7 @@ package no.maddin.oasbuddy.desktop.pane;
 import static no.maddin.oasbuddy.desktop.pane.FormFields.nullToEmpty;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.TextField;
+import no.maddin.oasbuddy.core.document.OasVersion;
 import no.maddin.oasbuddy.core.model.Header;
 import no.maddin.oasbuddy.core.model.Schema;
 
@@ -13,7 +14,22 @@ import no.maddin.oasbuddy.core.model.Schema;
  */
 final class HeaderForm {
 
+    static final String ALLOW_RESERVED_CLASS = "header-allow-reserved";
+
     private HeaderForm() {
+    }
+
+    /** {@code allowReserved} exists for headers from OAS 3.2; shown in any document that sets it. */
+    static boolean showsAllowReserved(Header header, OasVersion version) {
+        return FormFields.offers(version, OasVersion.V3_2, header.isAllowReserved());
+    }
+
+    static CheckBox allowReservedBox(Header header) {
+        CheckBox box = new CheckBox("Allow reserved");
+        box.getStyleClass().add(ALLOW_RESERVED_CLASS);
+        box.setSelected(header.isAllowReserved());
+        box.selectedProperty().addListener((obs, was, now) -> header.setAllowReserved(now));
+        return box;
     }
 
     static TextField descriptionField(Header header) {

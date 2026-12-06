@@ -35,6 +35,12 @@ public final class ExamplePane {
             value.setId("example-value");
             value.setPrefRowCount(6);
             grid.addRow(row++, new Label("Value"), value);
+            if (ExampleForm.showsDataAndSerializedValue(example, ComponentCatalog.of(document).version())) {
+                TextArea dataValue = ExampleForm.dataValueArea(example, () -> null);
+                dataValue.setPrefRowCount(6);
+                grid.addRow(row++, new Label("Data value"), dataValue);
+                grid.addRow(row++, new Label("Serialized value"), ExampleForm.serializedValueField(example));
+            }
             TextField external = ExampleForm.externalValueField(example);
             external.setId("example-external-value");
             grid.addRow(row, new Label("External value"), external);
