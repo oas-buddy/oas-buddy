@@ -26,8 +26,6 @@ extension rather than dropped, and converting back restores it.
 
 The editor does not yet have forms for these OpenAPI 3.2 features:
 
-- a media type's encodings: `itemEncoding` and `prefixEncoding`, and the `encoding` they build on
-  ([#141](https://github.com/oas-buddy/oas-buddy/issues/141))
 - a schema's `discriminator.defaultMapping`, and the `discriminator` it belongs to
   ([#142](https://github.com/oas-buddy/oas-buddy/issues/142))
 - a schema's `xml.nodeType`, and the `xml` it belongs to

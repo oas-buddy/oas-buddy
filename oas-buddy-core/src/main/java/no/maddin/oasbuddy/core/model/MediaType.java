@@ -101,6 +101,11 @@ public final class MediaType {
         }
     }
 
+    /** {@code encoding}, and from OAS 3.2 {@code itemEncoding} and {@code prefixEncoding}. */
+    public EncodingParts getEncodingParts() {
+        return new EncodingParts(node);
+    }
+
     /** The named {@code examples}, each inline or a reference to a component example. */
     public MediaTypeExamples getExamples() {
         return new MediaTypeExamples(node);
