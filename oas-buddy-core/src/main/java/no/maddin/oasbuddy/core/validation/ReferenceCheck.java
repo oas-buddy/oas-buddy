@@ -84,7 +84,8 @@ final class ReferenceCheck {
         }
     }
 
-    private static boolean resolves(JsonNode root, String ref) {
+    /** Whether a local reference ({@code #/...}) points at a node of this document. */
+    static boolean resolves(JsonNode root, String ref) {
         try {
             String pointer = URLDecoder.decode(ref.substring(1), StandardCharsets.UTF_8);
             return !root.at(JsonPointer.compile(pointer)).isMissingNode();

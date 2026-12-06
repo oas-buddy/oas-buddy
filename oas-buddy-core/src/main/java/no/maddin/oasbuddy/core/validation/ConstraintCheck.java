@@ -37,7 +37,7 @@ final class ConstraintCheck {
     }
 
     /** {@code components.schemas.Pet.allOf[0]}: dotted, with an array index attached to its field. */
-    private static String render(List<String> location) {
+    static String render(List<String> location) {
         StringBuilder text = new StringBuilder();
         for (String segment : location) {
             if (!text.isEmpty() && !segment.startsWith("[")) {

@@ -71,6 +71,11 @@ public final class Schema {
         return new ExternalDocs(node);
     }
 
+    /** The {@code discriminator}. A read never adds it. */
+    public Discriminator getDiscriminator() {
+        return new Discriminator(node);
+    }
+
     /**
      * The type. For a 3.1 {@code type} array it is the one type beside {@code "null"} —
      * {@code [string, "null"]} is a nullable {@code string} — or {@code null} when the array names

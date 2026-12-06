@@ -30,7 +30,7 @@ public final class OasValidator {
     /** What the editor checks beyond the schema, in the order its messages are listed. */
     private static final List<Check> CHECKS = List.of(
             ConstraintCheck::check, TagCheck::check, ReferenceCheck::check, LinkCheck::check,
-            PathParameterCheck::check, SecurityRequirementCheck::check);
+            PathParameterCheck::check, SecurityRequirementCheck::check, DiscriminatorCheck::check);
 
     /**
      * Loads and compiles the OAS schemas now rather than in the first {@link #validate} call, which
