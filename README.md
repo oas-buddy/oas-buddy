@@ -32,8 +32,6 @@ The editor does not yet have forms for these OpenAPI 3.2 features:
   ([#142](https://github.com/oas-buddy/oas-buddy/issues/142))
 - a schema's `xml.nodeType`, and the `xml` it belongs to
   ([#143](https://github.com/oas-buddy/oas-buddy/issues/143))
-- security requirements that name a scheme by URI instead of by name
-  ([#144](https://github.com/oas-buddy/oas-buddy/issues/144))
 
 A document that uses them still opens, validates and saves with them unchanged. You just
 cannot edit them in a form yet.

@@ -44,6 +44,6 @@ public final class Components {
     }
 
     public SecuritySchemes getSecuritySchemes() {
-        return new SecuritySchemes(node.child("securitySchemes"));
+        return new SecuritySchemes(node.child(SecuritySchemes.SECTION));
     }
 }
