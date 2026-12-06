@@ -158,17 +158,24 @@ class ParameterSerializationTest extends ApplicationTest {
     }
 
     @Test
-    void aParameterUsingContentIsMarkedNotEditableAndItsFileIsUntouched() {
+    void aParameterUsingContentIsEditedWithTheContentEditorAndShowingItChangesNothing() {
         var before = document.getRoot().deepCopy();
         expandAll();
 
-        List<Label> notes = lookup("." + ParameterSerialization.CONTENT_NOTE_CLASS).queryAllAs(Label.class)
-                .stream().toList();
-        assertEquals(1, notes.size());
-        assertTrue(notes.get(0).getText().contains("application/json"));
-        assertTrue(param(1).hasContent());
-        assertFalse(param(1).getContent().mediaTypes().isEmpty());
+        List<Node> contents = lookup("." + ParameterSerialization.CONTENT_CLASS).queryAll().stream().toList();
+        assertEquals(1, contents.size(), "only the parameter using content shows one");
+        TextField mediaType = (TextField) contents.getFirst().lookup(".media-type-name");
+        assertEquals("application/json", mediaType.getText());
+        assertEquals(1, lookup("." + ParameterSerialization.STYLE_CLASS).queryAll().size(),
+                "the content parameter has no style");
         assertEquals(before, document.getRoot(), "showing the editor changes nothing");
+
+        @SuppressWarnings("unchecked")
+        ComboBox<TypeChoice> schema =
+                (ComboBox<TypeChoice>) contents.getFirst().lookup("." + ContentEditor.SCHEMA_CLASS);
+        interact(() -> schema.setValue(TypeChoice.type("array")));
+
+        assertEquals("array", param(1).getContent().get("application/json").findSchema().getType());
     }
 
     @Test

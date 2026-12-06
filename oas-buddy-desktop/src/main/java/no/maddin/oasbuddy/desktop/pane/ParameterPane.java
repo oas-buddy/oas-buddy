@@ -4,6 +4,7 @@ import no.maddin.oasbuddy.core.document.OasDocument;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.StackPane;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -27,9 +28,13 @@ public final class ParameterPane {
             grid.addRow(row++, new Label("Name"), ParameterForm.nameField(parameter));
             ComponentCatalog catalog = ComponentCatalog.of(document);
             ParameterSerialization serialization = new ParameterSerialization(parameter, catalog, confirmation);
-            grid.addRow(row++, new Label("In"), ParameterForm.inBox(parameter, catalog.version(), serialization::refresh));
+            StackPane type = ParameterForm.typeCell(parameter);
+            grid.addRow(row++, new Label("In"), ParameterForm.inBox(parameter, catalog.version(), () -> {
+                serialization.refresh();
+                ParameterForm.refreshType(type, parameter);
+            }));
             grid.addRow(row++, new Label(""), ParameterForm.requiredBox(parameter));
-            grid.addRow(row++, new Label("Type"), ParameterForm.typeControl(parameter));
+            grid.addRow(row++, new Label("Type"), type);
             FormFields.textAreaRow(grid, row, FormFields.DESCRIPTION, parameter::getDescription, parameter::setDescription);
             return List.of(grid, serialization.node());
         });

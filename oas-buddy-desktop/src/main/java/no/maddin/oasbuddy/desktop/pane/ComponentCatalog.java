@@ -65,6 +65,9 @@ public interface ComponentCatalog {
     Callback callback(String name);
 
     /** Reads straight off the document, so the catalog is never stale. */
+    /** The names under {@code components.schemas}, for a schema picker. */
+    List<String> schemaNames();
+
     /** OAS 3.2: the names under {@code components.mediaTypes}. */
     List<String> mediaTypeNames();
 
@@ -131,6 +134,11 @@ public interface ComponentCatalog {
             @Override
             public Link link(String name) {
                 return document.getComponents().getLinks().getLink(name);
+            }
+
+            @Override
+            public List<String> schemaNames() {
+                return document.getComponents().getSchemas().names();
             }
 
             @Override

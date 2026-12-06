@@ -18,6 +18,9 @@ public final class Parameter {
     private static final String ALLOW_RESERVED = "allowReserved";
     private static final String ALLOW_EMPTY_VALUE = "allowEmptyValue";
     private static final String EXAMPLE = "example";
+    private static final String EXPLODE = "explode";
+    private static final String SCHEMA = "schema";
+    private static final String CONTENT = "content";
 
     private final ObjectNode node;
 
@@ -54,12 +57,6 @@ public final class Parameter {
         return JsonNodes.text(node, "in");
     }
 
-    /**
-     * Changing the location re-validates what depends on it: a {@code style} the new location does
-     * not allow is removed, as are {@code allowReserved} and {@code allowEmptyValue} when the
-     * parameter is no longer a query one — leaving them would be state the form no longer shows
-     * yet the file still carries. A location this class does not know touches nothing.
-     */
     /** Sets {@code in} and nothing else; see {@link #changeIn} for the editor's location picker. */
     public void setIn(String in) {
         JsonNodes.setText(node, "in", in);
@@ -71,9 +68,19 @@ public final class Parameter {
      * does not allow it, {@code allowEmptyValue} outside the query. Leaving them would be state the
      * form no longer shows but the file still carries. An {@code in} this class does not know touches
      * nothing but itself.
+     *
+     * <p>{@code querystring} (OAS 3.2) takes no serialization fields at all and must use
+     * {@code content}: a {@code schema} moves, in place, into {@code content} under
+     * {@link ParameterStyles#QUERYSTRING_MEDIA_TYPE}, and a parameter with neither gets that media
+     * type empty. Moving back to another location leaves {@code content} as it is — it is valid there.
      */
     public void changeIn(String in, OasVersion version) {
         setIn(in);
+        if (ParameterStyles.QUERYSTRING.equals(in)) {
+            node.remove(List.of(STYLE, EXPLODE, ALLOW_RESERVED, ALLOW_EMPTY_VALUE));
+            useContent();
+            return;
+        }
         List<String> valid = ParameterStyles.validFor(in, version);
         if (valid.isEmpty()) {
             return;
@@ -100,12 +107,12 @@ public final class Parameter {
 
     /** The written {@code explode}; {@code null} when absent, meaning {@link ParameterStyles#defaultExplode}. */
     public Boolean getExplode() {
-        return JsonNodes.bool(node, "explode");
+        return JsonNodes.bool(node, EXPLODE);
     }
 
     /** {@code null} removes the key, and with it the explicit choice. */
     public void setExplode(Boolean explode) {
-        JsonNodes.setBool(node, "explode", explode);
+        JsonNodes.setBool(node, EXPLODE, explode);
     }
 
     public boolean isAllowReserved() {
@@ -151,16 +158,30 @@ public final class Parameter {
         return new MediaTypeExamples(node);
     }
 
-    /**
-     * The {@code content} alternative to {@code schema}. A parameter using it has no {@code schema};
-     * the editor preserves it and marks it as not yet editable.
-     */
+    /** The {@code content} alternative to {@code schema}. A parameter using it has no {@code schema}. */
     public Content getContent() {
         return new Content(node);
     }
 
     public boolean hasContent() {
-        return node.get("content") instanceof ObjectNode;
+        return node.get(CONTENT) instanceof ObjectNode;
+    }
+
+    /** Puts the {@code schema} under {@code content} where it stood; see {@link #changeIn}. */
+    private void useContent() {
+        if (hasContent()) {
+            return;
+        }
+        ObjectNode content = node.objectNode();
+        ObjectNode mediaType = content.putObject(ParameterStyles.QUERYSTRING_MEDIA_TYPE);
+        if (node.get(SCHEMA) != null) {
+            mediaType.set(SCHEMA, node.get(SCHEMA));
+            node.remove(CONTENT);
+            node.set(SCHEMA, content);
+            JsonNodes.renameField(node, SCHEMA, CONTENT);
+        } else {
+            node.set(CONTENT, content);
+        }
     }
 
     public String getDescription() {

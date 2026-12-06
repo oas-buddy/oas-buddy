@@ -16,7 +16,9 @@ import java.util.List;
  * {@code allowEmptyValue} exist only for query parameters.
  *
  * <p>OAS 3.2 adds the cookie style {@code cookie} and allows {@code allowReserved} wherever a
- * parameter uses a schema; {@code allowEmptyValue} stays a query parameter's.
+ * parameter uses a schema; {@code allowEmptyValue} stays a query parameter's. It also adds the
+ * location {@code querystring}: the whole query string as one parameter, described by
+ * {@code content}, so no style applies to it.
  */
 public final class ParameterStyles {
 
@@ -25,7 +27,20 @@ public final class ParameterStyles {
     private static final String QUERY = "query";
     private static final String COOKIE = "cookie";
 
+    /** The OAS 3.2 location for the whole query string. */
+    public static final String QUERYSTRING = "querystring";
+
+    /** The media type a {@code querystring} parameter's {@code content} starts with: a query string's own. */
+    public static final String QUERYSTRING_MEDIA_TYPE = "application/x-www-form-urlencoded";
+
     private ParameterStyles() {
+    }
+
+    /** The locations a parameter may have in a document of the given version, in the editor's order. */
+    public static List<String> locations(OasVersion version) {
+        return version.isAtLeast(OasVersion.V3_2)
+                ? List.of(QUERY, "path", "header", COOKIE, QUERYSTRING)
+                : List.of(QUERY, "path", "header", COOKIE);
     }
 
     /**

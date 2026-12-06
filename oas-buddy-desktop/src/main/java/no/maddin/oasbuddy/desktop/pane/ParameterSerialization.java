@@ -8,11 +8,11 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.TitledPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import no.maddin.oasbuddy.core.model.MediaType;
 import no.maddin.oasbuddy.core.model.Parameter;
 import no.maddin.oasbuddy.core.model.ParameterStyles;
 import no.maddin.oasbuddy.core.model.Schema;
 import no.maddin.oasbuddy.core.model.SchemaValues;
-import atlantafx.base.theme.Styles;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +26,8 @@ import java.util.List;
  * location changes ({@link #refresh}) — a picker has no caret to fight — so both always agree with
  * {@code ParameterStyles}. A style already in the file that the location does not allow is still
  * shown, marked, so the form never disagrees with the file. A parameter using {@code content}
- * instead of {@code schema} is preserved and marked as not yet editable.
+ * instead of {@code schema} (a {@code querystring} one always does) has no style or explode; its
+ * content is edited here with the same {@link ContentEditor} a request body has.
  *
  * <p>Nothing here carries an id: several parameters are on screen at once.
  */
@@ -38,7 +39,7 @@ final class ParameterSerialization {
     static final String ALLOW_EMPTY_CLASS = "parameter-allow-empty-value";
     static final String DEPRECATED_CLASS = "parameter-deprecated";
     static final String EXAMPLE_CLASS = "parameter-example";
-    static final String CONTENT_NOTE_CLASS = "parameter-content-note";
+    static final String CONTENT_CLASS = "parameter-content";
 
     private final Parameter parameter;
     private final ComponentCatalog catalog;
@@ -64,12 +65,9 @@ final class ParameterSerialization {
         int row = 0;
 
         if (parameter.hasContent()) {
-            Label note = new Label("Its value is defined by content ("
-                    + String.join(", ", parameter.getContent().mediaTypes())
-                    + ") instead of a schema. That cannot be edited yet; it is left exactly as it was loaded.");
-            note.getStyleClass().addAll(Styles.TEXT_MUTED, CONTENT_NOTE_CLASS);
-            note.setWrapText(true);
-            grid.add(note, 0, row++, 2, 1);
+            VBox content = ContentEditor.build(parameter.getContent(), catalog::schemaNames, catalog, confirmation);
+            content.getStyleClass().add(CONTENT_CLASS);
+            grid.addRow(row++, new Label("Content"), content);
         } else {
             grid.addRow(row++, new Label("Style"), styleBox());
             grid.addRow(row++, new Label("Explode"), explodeBox());
@@ -99,7 +97,13 @@ final class ParameterSerialization {
         section.setContent(new VBox(grid));
     }
 
+    /** The schema's type, or with {@code content} the first media type's. */
     private String type() {
+        if (parameter.hasContent()) {
+            List<String> mediaTypes = parameter.getContent().mediaTypes();
+            MediaType first = mediaTypes.isEmpty() ? null : parameter.getContent().get(mediaTypes.getFirst());
+            return first == null ? null : ContentEditor.typeOf(first);
+        }
         Schema schema = parameter.findSchema();
         return schema == null ? null : schema.getType();
     }

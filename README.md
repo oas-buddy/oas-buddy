@@ -28,7 +28,6 @@ The editor does not yet have forms for these OpenAPI 3.2 features:
 
 - the `QUERY` operation and `additionalOperations` ([#130](https://github.com/oas-buddy/oas-buddy/issues/130))
 - the encodings of streaming and multipart media types: `itemEncoding` and `prefixEncoding`
-- `querystring` parameters ([#133](https://github.com/oas-buddy/oas-buddy/issues/133))
 
 A document that uses them still opens, validates and saves with them unchanged. You just
 cannot edit them in a form yet.
