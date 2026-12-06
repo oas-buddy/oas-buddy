@@ -163,6 +163,35 @@ class ConstraintCheckTest {
                 + " so no value can satisfy it"), messages);
     }
 
+    /** OAS 3.2: a media type's {@code itemSchema} is a schema like {@code schema}. */
+    @Test
+    void in32AnItemSchemaIsChecked() {
+        String document = """
+                openapi: 3.2.0
+                info:
+                  title: t
+                  version: '1'
+                paths:
+                  /pets:
+                    get:
+                      responses:
+                        '200':
+                          description: ok
+                          content:
+                            application/jsonl:
+                              itemSchema:
+                                type: string
+                                minLength: 10
+                                maxLength: 2
+                """;
+
+        List<String> messages = validator.validate(document).messages().stream()
+                .map(ValidationMessage::message).toList();
+
+        assertEquals(List.of("paths./pets.get.responses.200.content.application/jsonl.itemSchema: minLength (10)"
+                + " is greater than maxLength (2), so no value can satisfy it"), messages);
+    }
+
     private List<String> messages31(String body) {
         String document = """
                 openapi: 3.1.0

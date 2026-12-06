@@ -17,7 +17,8 @@ import java.util.Set;
  *
  * <p>Reusable schemas live under {@code components.schemas}; everywhere else a schema is reached
  * through a {@code schema} key (a
- * parameter, a media type, a header — including inside callbacks and webhooks). Within a schema the
+ * parameter, a media type, a header — including inside callbacks and webhooks), or a 3.2 media
+ * type's {@code itemSchema}. Within a schema the
  * walk follows {@code properties}, {@code items}, {@code additionalProperties}, {@code not},
  * {@code allOf}, {@code anyOf} and {@code oneOf}. Example data ({@code example}, {@code examples},
  * {@code default}, {@code enum}) is never entered: it may contain anything.
@@ -41,6 +42,8 @@ public final class SchemaWalker {
     private static final Set<String> SCHEMA_MAPS = Set.of("properties");
     private static final Set<String> SCHEMA_FIELDS = Set.of("schema", "items", "additionalProperties", "not");
     private static final Set<String> SCHEMA_LISTS = Set.of("allOf", "anyOf", "oneOf");
+    /** The keys through which everything outside component schemas reaches a schema. */
+    private static final Set<String> SCHEMA_KEYS = Set.of("schema", "itemSchema");
     private static final Set<String> DATA = Set.of("example", "examples", "default", "enum");
 
     private static final String COMPONENTS = "components";
@@ -80,11 +83,11 @@ public final class SchemaWalker {
         }
     }
 
-    /** Outside component schemas, everything reaches its schemas through a {@code schema} key. */
+    /** Outside component schemas, everything reaches its schemas through one of {@link #SCHEMA_KEYS}. */
     private void findSchemaFields(JsonNode node) {
         if (node instanceof ObjectNode objectNode) {
             for (String key : JsonNodes.fieldNames(objectNode)) {
-                if (key.equals("schema")) {
+                if (SCHEMA_KEYS.contains(key)) {
                     descend(key, () -> schema(objectNode.get(key)));
                 } else if (!DATA.contains(key) && !isExtension(key)) {
                     descend(key, () -> findSchemaFields(objectNode.get(key)));

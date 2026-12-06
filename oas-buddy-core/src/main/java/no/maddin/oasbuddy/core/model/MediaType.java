@@ -5,7 +5,8 @@ import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.JsonNodes;
 
 /**
- * One entry of a {@link Content} map: its {@code schema}, a single {@code example}, and named
+ * One entry of a {@link Content} map: its {@code schema} (and the 3.2 {@code itemSchema}), a single
+ * {@code example}, and named
  * {@code examples}. OAS makes {@code example} and {@code examples} mutually exclusive; both are
  * editable here and a document using both is left for validation to report.
  */
@@ -13,6 +14,7 @@ public final class MediaType {
 
     private static final String EXAMPLE = "example";
     private static final String SCHEMA = "schema";
+    private static final String ITEM_SCHEMA = "itemSchema";
 
     private final ObjectNode node;
 
@@ -32,6 +34,33 @@ public final class MediaType {
 
     public void removeSchema() {
         node.remove(SCHEMA);
+    }
+
+    /**
+     * The schema each item of a sequential media type follows (OAS 3.2, e.g. {@code application/jsonl}),
+     * creating it if absent — directly after {@code schema} when there is one, so the two stay together.
+     * A value that is not an object is replaced where it stands.
+     */
+    public Schema getItemSchema() {
+        if (node.get(ITEM_SCHEMA) instanceof ObjectNode itemSchema) {
+            return new Schema(itemSchema);
+        }
+        ObjectNode itemSchema = node.objectNode();
+        if (node.has(ITEM_SCHEMA)) {
+            node.set(ITEM_SCHEMA, itemSchema);
+        } else {
+            JsonNodes.setAfter(node, SCHEMA, ITEM_SCHEMA, itemSchema);
+        }
+        return new Schema(itemSchema);
+    }
+
+    /** The item schema if there is one, otherwise {@code null}. Reads only. */
+    public Schema findItemSchema() {
+        return JsonNodes.wrap(node.get(ITEM_SCHEMA), Schema::new);
+    }
+
+    public void removeItemSchema() {
+        node.remove(ITEM_SCHEMA);
     }
 
     public JsonNode getExample() {

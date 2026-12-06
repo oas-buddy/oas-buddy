@@ -1,5 +1,7 @@
 package no.maddin.oasbuddy.core.model;
 
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 import tools.jackson.databind.node.StringNode;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.OasDocument;
@@ -155,6 +157,53 @@ class ContentTest {
         assertAll(
                 () -> assertEquals(List.of("Dog"), examples.names()),
                 () -> assertEquals("https://example.com/dog.json", examples.getExample("Dog").getExternalValue()));
+    }
+
+    /** OAS 3.2: an item schema sits right after {@code schema}, and reading one never adds it. */
+    @Test
+    void anItemSchemaIsCreatedAfterTheSchemaAndOnlyOnWrite() {
+        ObjectNode node = JsonNodeFactory.instance.objectNode();
+        node.put("example", "x");
+        node.putObject("schema").put("type", "array");
+        node.put("description", "one pet per line");
+        MediaType media = new MediaType(node);
+
+        assertNull(media.findItemSchema(), "reading adds nothing");
+        assertEquals(List.of("example", "schema", "description"), List.copyOf(node.propertyNames()));
+
+        media.getItemSchema().setType("object");
+        assertAll(
+                () -> assertEquals(List.of("example", "schema", "itemSchema", "description"),
+                        List.copyOf(node.propertyNames())),
+                () -> assertEquals("object", media.findItemSchema().getType()));
+
+        media.removeItemSchema();
+        assertEquals(List.of("example", "schema", "description"), List.copyOf(node.propertyNames()));
+    }
+
+    @Test
+    void anItemSchemaWithoutASchemaIsAppended() {
+        ObjectNode node = JsonNodeFactory.instance.objectNode();
+        node.put("example", "x");
+
+        new MediaType(node).getItemSchema().setType("string");
+
+        assertEquals(List.of("example", "itemSchema"), List.copyOf(node.propertyNames()));
+    }
+
+    /** One that is not an object reads as absent; asking for it to write replaces it in place. */
+    @Test
+    void anItemSchemaThatIsNotAnObjectReadsAsAbsent() {
+        ObjectNode node = JsonNodeFactory.instance.objectNode();
+        node.put("itemSchema", "nonsense");
+        node.put("example", "x");
+        MediaType media = new MediaType(node);
+
+        assertNull(media.findItemSchema());
+        media.getItemSchema().setType("integer");
+        assertAll(
+                () -> assertEquals("integer", media.findItemSchema().getType()),
+                () -> assertEquals(List.of("itemSchema", "example"), List.copyOf(node.propertyNames())));
     }
 
     private static ApiResponse listPetsOk(OasDocument document) {
