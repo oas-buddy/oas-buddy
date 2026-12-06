@@ -24,7 +24,7 @@ final class ComponentItemPane {
     static <T> Node build(ComponentKind<T> kind, OasDocument document, String name, Consumer<String> onRemove,
                           Function<T, List<Node>> form) {
         T entry = kind.access().apply(document.getComponents()).get(name);
-        Node title = FormFields.headerWithDelete(kind.capitalised() + ": " + name, "delete-" + kind.noun(),
+        Node title = FormFields.headerWithDelete(kind.capitalised() + ": " + name, "delete-" + kind.idNoun(),
                 "Delete " + kind.noun(), () -> onRemove.accept(name));
         List<Node> body = new ArrayList<>();
         body.add(title);

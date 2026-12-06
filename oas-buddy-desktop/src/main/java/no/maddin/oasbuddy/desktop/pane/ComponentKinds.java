@@ -6,11 +6,13 @@ import no.maddin.oasbuddy.core.model.ComponentCallbacks;
 import no.maddin.oasbuddy.core.model.ComponentExamples;
 import no.maddin.oasbuddy.core.model.ComponentHeaders;
 import no.maddin.oasbuddy.core.model.ComponentLinks;
+import no.maddin.oasbuddy.core.model.ComponentMediaTypes;
 import no.maddin.oasbuddy.core.model.ComponentParameters;
 import no.maddin.oasbuddy.core.model.ComponentResponses;
 import no.maddin.oasbuddy.core.model.Example;
 import no.maddin.oasbuddy.core.model.Header;
 import no.maddin.oasbuddy.core.model.Link;
+import no.maddin.oasbuddy.core.model.MediaType;
 import no.maddin.oasbuddy.core.model.Parameter;
 
 /** The reusable sections that share one list pane, item frame and removal flow. */
@@ -47,6 +49,12 @@ public final class ComponentKinds {
             "callback", "a", "add-component-callback", "onEvent", "Expressions", ComponentCallbacks.SECTION,
             c -> c.getCallbacks(), cb -> cb.isReference() ? "$ref: " + cb.getRef() : String.join(", ", cb.expressions()),
             (callback, key) -> { });
+
+    /** OAS 3.2. Shown in the outline from 3.2, and in any document that already has the section. */
+    public static final ComponentKind<MediaType> MEDIA_TYPES = new ComponentKind<>(
+            "media type", "a", "add-component-media-type", "PetList", FormFields.DESCRIPTION,
+            ComponentMediaTypes.SECTION, c -> c.getMediaTypes(),
+            m -> m.isReference() ? "$ref: " + m.getRef() : orEmpty(m.getDescription()), (mediaType, key) -> { });
 
     private ComponentKinds() {
     }

@@ -5,21 +5,46 @@ import tools.jackson.databind.node.ObjectNode;
 import no.maddin.oasbuddy.core.document.JsonNodes;
 
 /**
- * One entry of a {@link Content} map: its {@code schema} (and the 3.2 {@code itemSchema}), a single
- * {@code example}, and named
- * {@code examples}. OAS makes {@code example} and {@code examples} mutually exclusive; both are
- * editable here and a document using both is left for validation to report.
+ * One entry of a {@link Content} map or of {@code components.mediaTypes}: its {@code schema} (and
+ * the 3.2 {@code itemSchema}), a single {@code example}, and named {@code examples} — or, from
+ * OAS 3.2, a {@code $ref} to a component media type. OAS makes {@code example} and
+ * {@code examples} mutually exclusive; both are editable here and a document using both is left
+ * for validation to report.
  */
 public final class MediaType {
 
     private static final String EXAMPLE = "example";
     private static final String SCHEMA = "schema";
     private static final String ITEM_SCHEMA = "itemSchema";
+    private static final String REF = "$ref";
 
     private final ObjectNode node;
 
     public MediaType(ObjectNode node) {
         this.node = node;
+    }
+
+    ObjectNode node() {
+        return node;
+    }
+
+    /** The {@code $ref} of an entry that refers to a component media type (OAS 3.2), or {@code null}. */
+    public String getRef() {
+        return JsonNodes.text(node, REF);
+    }
+
+    public boolean isReference() {
+        return node.has(REF);
+    }
+
+    /** The component media type this refers to, or {@code null} if it is inline (or refers elsewhere). */
+    public String getReferencedMediaTypeName() {
+        return ComponentReferences.nameOf(ComponentMediaTypes.SECTION, getRef());
+    }
+
+    /** Whether there is nothing to lose: no field at all. */
+    public boolean isEmpty() {
+        return node.isEmpty();
     }
 
     /** The schema, creating it if absent. */

@@ -7,6 +7,7 @@ import no.maddin.oasbuddy.core.model.Callback;
 import no.maddin.oasbuddy.core.model.Example;
 import no.maddin.oasbuddy.core.model.Header;
 import no.maddin.oasbuddy.core.model.Link;
+import no.maddin.oasbuddy.core.model.MediaType;
 import no.maddin.oasbuddy.core.model.OperationIds;
 import no.maddin.oasbuddy.core.model.Parameter;
 
@@ -64,6 +65,12 @@ public interface ComponentCatalog {
     Callback callback(String name);
 
     /** Reads straight off the document, so the catalog is never stale. */
+    /** OAS 3.2: the names under {@code components.mediaTypes}. */
+    List<String> mediaTypeNames();
+
+    /** The component media type, or {@code null} when absent or not an object. */
+    MediaType mediaType(String name);
+
     static ComponentCatalog of(OasDocument document) {
         return new ComponentCatalog() {
             @Override
@@ -124,6 +131,16 @@ public interface ComponentCatalog {
             @Override
             public Link link(String name) {
                 return document.getComponents().getLinks().getLink(name);
+            }
+
+            @Override
+            public List<String> mediaTypeNames() {
+                return document.getComponents().getMediaTypes().names();
+            }
+
+            @Override
+            public MediaType mediaType(String name) {
+                return document.getComponents().getMediaTypes().get(name);
             }
 
             @Override

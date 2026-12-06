@@ -35,7 +35,7 @@ public final class ComponentListPane {
         ComponentSection<T> section = kind.access().apply(document.getComponents());
 
         GridPane list = FormFields.grid();
-        list.setId(kind.noun() + "s-list");
+        list.setId(kind.idNoun() + "s-list");
         // the name column keeps a minimum width so the summary and Remove stay next to the names
         // instead of being pushed to the far edge of a wide window
         ColumnConstraints nameColumn = FormFields.column(HPos.LEFT, Priority.NEVER);
@@ -46,7 +46,7 @@ public final class ComponentListPane {
         fillList(kind, section, list, onRemove);
 
         TextField nameField = new TextField();
-        nameField.setId("new-" + kind.noun() + "-name");
+        nameField.setId("new-" + kind.idNoun() + "-name");
         nameField.setPromptText(kind.prompt());
         Button addButton = new Button("Add " + kind.noun());
         addButton.setId(kind.addButtonId());

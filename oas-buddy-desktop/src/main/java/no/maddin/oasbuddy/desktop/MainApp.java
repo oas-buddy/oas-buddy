@@ -50,6 +50,7 @@ import no.maddin.oasbuddy.desktop.pane.ServersPane;
 import no.maddin.oasbuddy.desktop.pane.TagCatalog;
 import no.maddin.oasbuddy.desktop.pane.TagRemoval;
 import no.maddin.oasbuddy.desktop.pane.TagsPane;
+import no.maddin.oasbuddy.desktop.pane.MediaTypePane;
 import no.maddin.oasbuddy.desktop.pane.WebhooksPane;
 import atlantafx.base.theme.PrimerDark;
 import atlantafx.base.theme.PrimerLight;
@@ -491,6 +492,10 @@ public class MainApp extends Application {
                         LinkPane.build(document, name, remove)),
                 componentSection(ComponentKinds.CALLBACKS, (name, remove) ->
                         CallbackPane.build(document, name, schemaNames, replaceConfirmation, remove))));
+        if (showsMediaTypes()) {
+            root.getChildren().add(componentSection(ComponentKinds.MEDIA_TYPES, (name, remove) ->
+                    MediaTypePane.build(document, name, schemaNames, replaceConfirmation, remove)));
+        }
 
         root.getChildren().add(section("Security Schemes",
                 () -> SecuritySchemesPane.build(document, this::refreshOutline, this::removeSecurityScheme),
@@ -550,6 +555,12 @@ public class MainApp extends Application {
     private void removeSecurityScheme(String schemeName) {
         SecuritySchemeRemoval.remove(document, schemeName, confirmation,
                 () -> refreshAndSelect("Security Schemes"));
+    }
+
+    /** Reusable media types exist since OAS 3.2; an older document shows them only if it carries the section anyway. */
+    private boolean showsMediaTypes() {
+        return document.getVersion().map(v -> v.isAtLeast(OasVersion.V3_2)).orElse(false)
+                || !document.getComponents().getMediaTypes().names().isEmpty();
     }
 
     /** Webhooks exist since OAS 3.1; a 3.0 document shows them only if it carries the key anyway. */

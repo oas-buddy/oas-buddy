@@ -5,6 +5,7 @@ import tools.jackson.databind.node.ObjectNode;
 import tools.jackson.databind.node.StringNode;
 import no.maddin.oasbuddy.core.document.DocumentFormat;
 import no.maddin.oasbuddy.core.document.OasDocument;
+import no.maddin.oasbuddy.core.document.OasVersion;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -204,6 +205,46 @@ class ContentTest {
         assertAll(
                 () -> assertEquals("integer", media.findItemSchema().getType()),
                 () -> assertEquals(List.of("itemSchema", "example"), List.copyOf(node.propertyNames())));
+    }
+
+    /** OAS 3.2: a media type switches between inline and a reference in place, like a response. */
+    @Test
+    void aMediaTypeSwitchesBetweenInlineAndReferenceInPlace() {
+        OasDocument document = OasDocument.newDocument(DocumentFormat.YAML, OasVersion.V3_2);
+        MediaType component = document.getComponents().getMediaTypes().add("PetList");
+        component.getSchema().setType("array");
+        Content content = document.getPaths().addPath("/pets").addOperation(HttpMethod.GET)
+                .getResponses().addResponse("200").getContent();
+        content.add("application/json").getSchema().setType("object");
+        content.add("text/plain");
+
+        MediaType referring = content.referTo("application/json", "PetList");
+        assertAll(
+                () -> assertEquals(List.of("application/json", "text/plain"), content.mediaTypes()),
+                () -> assertTrue(referring.isReference()),
+                () -> assertEquals("#/components/mediaTypes/PetList", referring.getRef()),
+                () -> assertEquals("PetList", content.get("application/json").getReferencedMediaTypeName()),
+                () -> assertEquals(List.of("paths → /pets → get → responses → 200 → content → application/json"),
+                        ComponentReferences.find(document, ComponentMediaTypes.SECTION, "PetList")));
+
+        MediaType inline = content.defineInline("application/json", component);
+        inline.getSchema().setType("string");
+        assertAll(
+                () -> assertEquals(List.of("application/json", "text/plain"), content.mediaTypes()),
+                () -> assertFalse(inline.isReference()),
+                () -> assertNull(inline.getReferencedMediaTypeName()),
+                () -> assertEquals("string", inline.findSchema().getType()),
+                () -> assertEquals("array", component.findSchema().getType(), "a copy, not the component itself"));
+    }
+
+    @Test
+    void readingComponentMediaTypesNeverAddsTheSection() {
+        OasDocument document = OasDocument.newDocument(DocumentFormat.YAML, OasVersion.V3_2);
+
+        assertAll(
+                () -> assertEquals(List.of(), document.getComponents().getMediaTypes().names()),
+                () -> assertNull(document.getComponents().getMediaTypes().get("PetList")),
+                () -> assertFalse(document.getRoot().has("components")));
     }
 
     private static ApiResponse listPetsOk(OasDocument document) {
