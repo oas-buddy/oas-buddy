@@ -24,9 +24,19 @@ OAS Buddy edits and validates OpenAPI 3.0, 3.1 and 3.2. **Document → Convert t
 between them. Anything the target version cannot express is kept as an `x-oasbuddy-*`
 extension rather than dropped, and converting back restores it.
 
-The editor does not yet have a form for one OpenAPI 3.2 feature: the encodings of streaming
-and multipart media types, `itemEncoding` and `prefixEncoding`. A document that uses them still
-opens, validates and saves with them unchanged. You just cannot edit them in a form yet.
+The editor does not yet have forms for these OpenAPI 3.2 features:
+
+- a media type's encodings: `itemEncoding` and `prefixEncoding`, and the `encoding` they build on
+  ([#141](https://github.com/oas-buddy/oas-buddy/issues/141))
+- a schema's `discriminator.defaultMapping`, and the `discriminator` it belongs to
+  ([#142](https://github.com/oas-buddy/oas-buddy/issues/142))
+- a schema's `xml.nodeType`, and the `xml` it belongs to
+  ([#143](https://github.com/oas-buddy/oas-buddy/issues/143))
+- security requirements that name a scheme by URI instead of by name
+  ([#144](https://github.com/oas-buddy/oas-buddy/issues/144))
+
+A document that uses them still opens, validates and saves with them unchanged. You just
+cannot edit them in a form yet.
 
 ## Swagger 2.0
 
