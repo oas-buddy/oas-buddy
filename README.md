@@ -18,6 +18,22 @@ See [CLAUDE.md](CLAUDE.md) for the full project vision, MVP scope, and architect
 
 [![Security issues](https://sonarcloud.io/api/project_badges/measure?project=oas-buddy_oas-buddy&metric=software_quality_security_issues)](https://sonarcloud.io/summary/new_code?id=oas-buddy_oas-buddy)
 
+## Supported versions
+
+OAS Buddy edits and validates OpenAPI 3.0, 3.1 and 3.2. **Document → Convert to** converts
+between them. Anything the target version cannot express is kept as an `x-oasbuddy-*`
+extension rather than dropped, and converting back restores it.
+
+The editor does not yet have forms for these OpenAPI 3.2 features:
+
+- the `QUERY` operation and `additionalOperations` ([#130](https://github.com/oas-buddy/oas-buddy/issues/130))
+- reusable media types under `components.mediaTypes`, and references to them ([#131](https://github.com/oas-buddy/oas-buddy/issues/131))
+- streaming media types: `itemSchema`, `itemEncoding` and `prefixEncoding` ([#132](https://github.com/oas-buddy/oas-buddy/issues/132))
+- `querystring` parameters ([#133](https://github.com/oas-buddy/oas-buddy/issues/133))
+
+A document that uses them still opens, validates and saves with them unchanged. You just
+cannot edit them in a form yet.
+
 ## Swagger 2.0
 
 OAS Buddy 3.0 and later no longer read Swagger 2.0 documents. They edit and validate
