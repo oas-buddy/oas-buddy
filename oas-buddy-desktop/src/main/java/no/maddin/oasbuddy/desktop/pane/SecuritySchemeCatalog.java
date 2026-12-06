@@ -2,6 +2,7 @@ package no.maddin.oasbuddy.desktop.pane;
 
 import no.maddin.oasbuddy.core.document.OasDocument;
 import no.maddin.oasbuddy.core.model.SecurityScheme;
+import no.maddin.oasbuddy.core.model.SecuritySchemes;
 
 import java.util.List;
 
@@ -17,8 +18,12 @@ public interface SecuritySchemeCatalog {
     /** The declared scheme names, in document order. */
     List<String> schemeNames();
 
-    /** The scopes a requirement on that scheme may ask for; empty unless the scheme is oauth2. */
-    List<String> scopesOf(String schemeName);
+    /**
+     * The scopes a requirement on that scheme may ask for; empty unless the scheme is oauth2. Takes
+     * the requirement's key as written, which from OAS 3.2 may be the scheme's URI
+     * ({@code #/components/securitySchemes/OAuth}); see {@code SecuritySchemes.resolve}.
+     */
+    List<String> scopesOf(String requirementKey);
 
     /** Reads both straight off the document, so the catalog is never stale. */
     static SecuritySchemeCatalog of(OasDocument document) {
@@ -29,8 +34,10 @@ public interface SecuritySchemeCatalog {
             }
 
             @Override
-            public List<String> scopesOf(String schemeName) {
-                SecurityScheme scheme = document.getComponents().getSecuritySchemes().getScheme(schemeName);
+            public List<String> scopesOf(String requirementKey) {
+                SecuritySchemes schemes = document.getComponents().getSecuritySchemes();
+                String name = schemes.resolve(requirementKey);
+                SecurityScheme scheme = name == null ? null : schemes.getScheme(name);
                 return scheme == null ? List.of() : scheme.declaredScopes();
             }
         };

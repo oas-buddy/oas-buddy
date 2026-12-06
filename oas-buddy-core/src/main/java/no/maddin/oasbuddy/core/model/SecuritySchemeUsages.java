@@ -7,6 +7,7 @@ import no.maddin.oasbuddy.core.document.OasDocument;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Deque;
 import java.util.Iterator;
 import java.util.List;
@@ -20,6 +21,9 @@ import java.util.List;
  * the scheme's. That is why the search keys on the enclosing {@code security} array rather than on
  * the name alone — a schema property or a response header that happens to share the name is not a
  * usage, and reporting it would teach the user to ignore the dialog.
+ *
+ * <p>From OAS 3.2 a requirement may name the scheme by URI ({@code #/components/securitySchemes/ApiKey})
+ * instead; keys are matched through {@link SecuritySchemes#resolve}, so that counts too.
  *
  * <p>Like {@link SchemaReferences} this walks the raw tree, because a {@code security} requirement
  * can sit at the document root, on any operation, and in documents using features the facade does
@@ -40,20 +44,34 @@ public final class SecuritySchemeUsages {
      */
     public static List<String> find(OasDocument document, String schemeName) {
         List<String> usages = new ArrayList<>();
-        collect(document.getRoot(), schemeName, new ArrayDeque<>(), usages);
+        Usage usage = new Usage(schemeName, document.getComponents().getSecuritySchemes().names());
+        collect(document.getRoot(), usage, new ArrayDeque<>(), usages);
         return usages;
     }
 
-    private static void collect(JsonNode node, String schemeName, Deque<String> location, List<String> usages) {
+    /** The scheme looked for, and the declared names a key is resolved against. */
+    private record Usage(String schemeName, Collection<String> declared) {
+
+        boolean isNamedBy(ObjectNode requirement) {
+            for (String key : requirement.propertyNames()) {
+                if (schemeName.equals(SecuritySchemes.resolve(key, declared))) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    private static void collect(JsonNode node, Usage usage, Deque<String> location, List<String> usages) {
         if (node instanceof ObjectNode objectNode) {
             Iterator<String> fields = objectNode.propertyNames().iterator();
             while (fields.hasNext()) {
                 String field = fields.next();
                 location.addLast(field);
                 if (SECURITY_FIELD.equals(field) && objectNode.get(field) instanceof ArrayNode requirements) {
-                    collectRequirements(requirements, schemeName, location, usages);
+                    collectRequirements(requirements, usage, location, usages);
                 } else {
-                    collect(objectNode.get(field), schemeName, location, usages);
+                    collect(objectNode.get(field), usage, location, usages);
                 }
                 location.removeLast();
             }
@@ -61,17 +79,17 @@ public final class SecuritySchemeUsages {
             int index = 0;
             for (JsonNode element : arrayNode) {
                 location.addLast("[" + index++ + "]");
-                collect(element, schemeName, location, usages);
+                collect(element, usage, location, usages);
                 location.removeLast();
             }
         }
     }
 
-    private static void collectRequirements(ArrayNode requirements, String schemeName,
+    private static void collectRequirements(ArrayNode requirements, Usage usage,
                                             Deque<String> location, List<String> usages) {
         int index = 0;
         for (JsonNode requirement : requirements) {
-            if (requirement instanceof ObjectNode objectNode && objectNode.has(schemeName)) {
+            if (requirement instanceof ObjectNode objectNode && usage.isNamedBy(objectNode)) {
                 location.addLast("[" + index + "]");
                 usages.add(String.join(LOCATION_SEPARATOR, location));
                 location.removeLast();
