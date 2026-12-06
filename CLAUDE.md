@@ -6,7 +6,7 @@ An OpenAPI Specification (OAS) editor.
 
 ### Vision
 - Edit OpenAPI Specs stored on disk locally, and (in a later phase) collaboratively on a server with colleagues.
-- Support the current versions of OAS (3.0, 3.1, 3.2, ...). OAS 3.0 and 3.1 are edited and 3.2 is validated (editing it is the rest of #115). **Swagger 2.0 is not supported since OAS Buddy 3** (#115): opening one says so and points at OAS Buddy 2.x, which converts it to 3.0/3.1 (see OAS versions below).
+- Support the current versions of OAS (3.0, 3.1, 3.2, ...). OAS 3.0, 3.1 and 3.2 are edited and validated; four 3.2 features have no form yet (#130–#133). **Swagger 2.0 is not supported since OAS Buddy 3** (#115): opening one says so and points at OAS Buddy 2.x, which converts it to 3.0/3.1 (see OAS versions below).
 - Distribution: standalone desktop app first. An IntelliJ plugin is a likely later front-end reusing the same core engine.
 - Programming language: Java (baseline: Java 25 LTS).
 
@@ -353,7 +353,7 @@ An OpenAPI Specification (OAS) editor.
 - File I/O errors: dialog with retry.
 
 ### Roadmap beyond MVP (directional, not committed)
-OAS 3.1 editing and Swagger 2.0 import, once the first two items here, are done (epic #66); 2.0 import was then removed again in OAS Buddy 3 (#115). OAS 3.2 support is the rest of #115.
+OAS 3.1 editing and Swagger 2.0 import, once the first two items here, are done (epic #66); 2.0 import was then removed again in OAS Buddy 3 (#115). OAS 3.2 came with #115; its remaining editor forms are #130–#133.
 1. YAML comment preservation on round-trip
 2. Server backend + real-time collaboration with colleagues
 3. IntelliJ plugin front-end reusing oas-buddy-core
