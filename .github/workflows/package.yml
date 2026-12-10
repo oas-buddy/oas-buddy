@@ -66,7 +66,7 @@ jobs:
 
       - name: Attach installer(s) to the GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
           files: oas-buddy-desktop/target/dist/*
           # The release body: GitHub lists the PRs merged since the previous tag, grouped by label
@@ -140,7 +140,7 @@ jobs:
         # Installable with pacman -U straight from the release, for anyone without an AUR helper
         # (and for as long as the AUR package does not exist).
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
           files: arch-dist/*
 
